@@ -11,7 +11,7 @@ const GROUPS = ["Central Defender", "Full Back", "Midfield", "Wide Attacker", "C
 type IndexPlayer = { id: number; short: string; name: string; team: string; group: string; minutes: number };
 type IndexMatch = { id: number; home: string; away: string; date: string; players: IndexPlayer[] };
 type Result = { group: string; meta: { unit?: string; hz?: number; rows?: number; warnings: string[] }; report: Report; per90: Record<string, Pcts>; metrics: Record<string, Record<string, Pcts>>; windows: number[]; n: number };
-type Example = { key: string; label: string; matchId: number; playerId: number; group: string };
+type Example = { key: string; label: string; matchId: number; playerId: number; group: string; kind?: "sub" | "full" };
 
 const STATUS: Record<Row["status"], { short: string; tiny: string; cls: string; fill: number }> = {
   "worst-case": { short: "Worst case reached", tiny: "Worst case", cls: "text-good", fill: 1 },
@@ -47,7 +47,7 @@ export default function Check() {
       for (const m of idx) for (const p of m.players) {
         if (!GROUPS.includes(p.group)) continue;
         const ex = { key: `${m.id}:${p.id}`, label: `${p.name} (${p.group}, ${p.team}) · ${Math.round(p.minutes)} min · ${m.home} v ${m.away}`, matchId: m.id, playerId: p.id, group: p.group };
-        if (p.minutes >= 18 && p.minutes <= 40) subs.push(ex); else if (p.minutes >= 88) full.push(ex);
+        if (p.minutes >= 18 && p.minutes <= 40) subs.push({ ...ex, kind: "sub" }); else if (p.minutes >= 88) full.push({ ...ex, kind: "full" });
       }
       const pick = [...subs.slice(0, 14), ...full.filter((_, i) => i % 9 === 0).slice(0, 10)];
       setExamples(pick);
@@ -137,7 +137,10 @@ export default function Check() {
             <>
               <label htmlFor="ex" className="sr-only">Example session</label>
               <select id="ex" value={exKey} onChange={(e) => { setExKey(e.target.value); const ex = examples.find((x) => x.key === e.target.value); if (ex) setGroup(ex.group); }} className="field w-full">
-                {examples.map((e) => <option key={e.key} value={e.key}>{e.label}</option>)}
+                {([[undefined, "From the match explorer"], ["sub", "Substitute appearances (18 to 40 minutes)"], ["full", "Full matches"]] as const).map(([k, name]) => {
+                  const list = examples.filter((e) => e.kind === k);
+                  return list.length ? <optgroup key={name} label={name}>{list.map((e) => <option key={e.key} value={e.key}>{e.label}</option>)}</optgroup> : null;
+                })}
               </select>
             </>
           ) : (
