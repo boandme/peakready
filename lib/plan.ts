@@ -80,11 +80,21 @@ export function target(index: IndexMatch[], group: string, metric: Metric, w: nu
  * 1 minute 28.5%. Accelerations were not measured; they are rare events and the least steady.
  */
 export type Trust = { cv: number | null; verdict: "one" | "two" | "guide"; text: string };
-export function trust(metric: Metric, reliability: Record<string, { withinCV: number }>): Trust {
+/**
+ * How far one session can be trusted. `at` (optional) turns a share of the target into a formatted total,
+ * so the text names the line itself ("645 m or more") instead of only a percentage.
+ */
+export function trust(metric: Metric, reliability: Record<string, { withinCV: number }>, at?: (share: number) => string): Trust {
   const cv = metric === "dist" ? reliability.dist_3?.withinCV : metric === "hsr" ? reliability.hsr_3?.withinCV : metric === "spr" ? reliability.spr_1?.withinCV : undefined;
   if (cv === undefined) return { cv: null, verdict: "guide", text: "Accelerations come one every few minutes, so a short drill holds only a handful. Use the figure as a guide, not a pass mark." };
-  if (cv < 5) return { cv, verdict: "one", text: `The same player's peak varies about ${cv}% from match to match, so one session tells you: count a drill within ${Math.ceil(cv)}% of the target as reached.` };
-  if (cv < 20) return { cv, verdict: "two", text: `The same player's peak varies about ${cv}% from match to match. A drill within ${Math.round(cv)}% of the target is inside that noise: count it as reached only if a second session also gets there.` };
+  if (cv < 5) {
+    const p = Math.ceil(cv);
+    return { cv, verdict: "one", text: `The same player's peak varies about ${cv}% from match to match, so one session tells you: count a drill within ${p}% of the target${at ? ` (${at(1 - p / 100)} or more)` : ""} as reached.` };
+  }
+  if (cv < 20) {
+    const p = Math.round(cv);
+    return { cv, verdict: "two", text: `The same player's peak varies about ${cv}% from match to match. A drill within ${p}% of the target${at ? ` (${at(1 - p / 100)} or more)` : ""} is inside that noise: count it as reached only if a second session also gets there.` };
+  }
   return { cv, verdict: "guide", text: `The same player's peak varies about ${cv}% from match to match, more than most differences you would look for. One session cannot show sprint readiness; use the figure as a guide and look at the trend over several sessions.` };
 }
 

@@ -43,5 +43,12 @@ describe("next-session targets", () => {
     expect(trust("spr", r).verdict).toBe("guide");
     expect(trust("acc", r).verdict).toBe("guide");
   });
+  it("names the pass line as a total when given a formatter", () => {
+    const r = { dist_3: { withinCV: 3.7 }, hsr_3: { withinCV: 13.2 } };
+    const at = (k: number) => `${Math.round(670 * k)} m`;
+    expect(trust("dist", r, at).text).toContain("within 4% of the target (643 m or more) as reached");
+    expect(trust("hsr", r, (k) => `${Math.round(172 * k)} m`).text).toContain("within 13% of the target (150 m or more) is inside that noise");
+    expect(trust("dist", r).text).not.toContain("or more");
+  });
   it("covers every window", () => expect(WINDOWS).toEqual([1, 2, 3, 4, 5, 6, 8, 10]));
 });

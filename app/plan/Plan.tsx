@@ -61,7 +61,7 @@ export default function Plan() {
   useEffect(() => {
     fetch(`${BASE_PATH}/data/index.json`).then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then(setIndex).catch(() => setErr("The match data did not load. Check the connection and reload the page."));
   }, []);
-  const rows = useMemo(() => (index ? METRICS.map((m) => ({ m, t: target(index, group, m, w), tr: trust(m, V.reliability) })) : null), [index, group, w]);
+  const rows = useMemo(() => (index ? METRICS.map((m) => ({ m, t: target(index, group, m, w), tr: trust(m, V.reliability, (k) => show(m, drillTotal(target(index, group, m, w).p90 * k, w))) })) : null), [index, group, w]);
   const hsr = rows?.find((r) => r.m === "hsr");
 
   return (
