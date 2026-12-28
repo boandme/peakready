@@ -1,7 +1,7 @@
 "use client";
 import { apiFetch, BASE_PATH } from "@/lib/api-client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { METRIC_LABEL, pctOfWorst, type Pcts, type Row } from "@/lib/mdp";
 import type { Report } from "@/lib/report";
 import { CurveChart } from "@/components/CurveChart";
@@ -65,6 +65,11 @@ export default function Check() {
     }).catch(() => setErr("Couldn't load the example sessions."));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // after "Check session" the result can start below the fold on a phone: move focus (and the view) to its heading
+  const resH = useRef<HTMLHeadingElement>(null);
+  const [toResult, setToResult] = useState(0);
+  useEffect(() => { if (toResult && res) { resH.current?.scrollIntoView({ block: "start" }); resH.current?.focus({ preventScroll: true }); } }, [toResult, res]);
+
   const run = async (o: { example?: Example } = {}) => {
     setErr(null); setBusy(true);
     try {
@@ -85,6 +90,7 @@ export default function Check() {
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Something went wrong.");
       setRes(j); setLabel(lab);
+      if (!o.example) setToResult((n) => n + 1);
     } catch (e) { setErr((e as Error).message); setRes(null); }
     setBusy(false);
   };
@@ -160,7 +166,7 @@ export default function Check() {
         <div className="mt-6 space-y-5" aria-live="polite">
           <section className="card p-5">
             <p className="mb-2 hidden text-[13px] print:block">PeakReady readiness check, printed {new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}. Conditioning targets only; clearance to play is the medical team&apos;s decision.</p>
-            <h2 className="text-lg font-semibold text-muted">{label} against {res.group.toLowerCase()} match peaks ({res.n} matches)</h2>
+            <h2 ref={resH} tabIndex={-1} className="scroll-mt-4 text-lg font-semibold text-muted focus:outline-none">{label} against {res.group.toLowerCase()} match peaks ({res.n} matches)</h2>
             <p className="mt-1 text-3xl font-semibold" style={{ fontFamily: "var(--font-cond)" }}>{rep.headline}</p>
             {rep.next && <p className="mt-2 max-w-4xl text-lg">{rep.next}</p>}
             <p className="no-print mt-2 text-[16px]"><Link className="font-semibold underline" href={`/plan?group=${encodeURIComponent(group)}`}>Plan the next session for a {group.toLowerCase()}</Link>: what each drill length must hold, and how many sessions it takes to trust it.</p>
