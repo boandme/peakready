@@ -109,6 +109,8 @@ export default function Check() {
     a.download = "peakready-report.csv"; a.click();
   };
   const rep = res?.report;
+  // a session too short for any window: show the message and totals only, not empty tables
+  const judged = !!rep && rep.counts.na < rep.rows.length;
   const byMetric = useMemo(() => {
     if (!rep) return null;
     return (["dist", "hsr", "spr"] as const).map((m) => ({ m, rows: rep.rows.filter((r) => r.metric === m) }));
@@ -159,18 +161,18 @@ export default function Check() {
             <p className="mt-1 text-3xl font-semibold" style={{ fontFamily: "var(--font-cond)" }}>{rep.headline}</p>
             {rep.next && <p className="mt-2 max-w-4xl text-lg">{rep.next}</p>}
             <p className="no-print mt-2 text-[16px]"><Link className="font-semibold underline" href={`/plan?group=${encodeURIComponent(group)}`}>Plan the next session for a {group.toLowerCase()}</Link>: what each drill length must hold, and how many sessions it takes to trust it.</p>
-            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[16px]">
+            {judged && <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[16px]">
               <li className={`flex items-center gap-2 ${STATUS["worst-case"].cls}`}><Mark fill={1} cls="" /><span><strong className="fig">{rep.counts.worst}</strong> reached worst case</span></li>
               <li className={`flex items-center gap-2 ${STATUS.typical.cls}`}><Mark fill={0.5} cls="" /><span><strong className="fig">{rep.counts.typical}</strong> typical, not worst case</span></li>
               <li className={`flex items-center gap-2 ${STATUS.below.cls}`}><Mark fill={0} cls="" /><span><strong className="fig">{rep.counts.below}</strong> below typical</span></li>
               {rep.counts.na > 0 && <li className="flex items-center gap-2 text-muted"><Mark fill={-1} cls="" /><span><strong className="fig">{rep.counts.na}</strong> too long for this session</span></li>}
-            </ul>
+            </ul>}
             <p className="mt-3 text-[15px] text-muted tabular">Session: {rep.minutes.toFixed(1)} tracked minutes · {Math.round(rep.totals.dist).toLocaleString("en-US")} m total · {Math.round(rep.totals.hsr).toLocaleString("en-US")} m above 19.8 km/h · {Math.round(rep.totals.spr).toLocaleString("en-US")} m above 25.2 km/h · top speed {rep.totals.topKmh.toFixed(1)} km/h (1-second mean).
               {" "}A typical {res.group.toLowerCase()} match per 90 minutes: {Math.round(res.per90.dist.p50).toLocaleString("en-US")} m total, {Math.round(res.per90.hsr.p50)} m above 19.8 km/h and {Math.round(res.per90.spr.p50)} m above 25.2 km/h.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            {judged && <div className="mt-3 flex flex-wrap gap-2">
               <button className="btn btn-ghost text-[15px]" onClick={downloadReport}>Download results (CSV)</button>
               <button className="btn btn-ghost text-[15px]" onClick={() => window.print()}>Print</button>
-            </div>
+            </div>}
             <details className="mt-3 text-[15px] text-muted print:hidden">
               <summary className="cursor-pointer font-semibold text-ink">How to read this</summary>
               <p className="mt-1">For each window length, PeakReady finds the hardest stretch of the session and divides the metres covered by the minutes, giving metres per minute (m/min). It does the same for every match in the data. <strong>Typical peak</strong> is what the median player-match reached in its hardest window of that length; <strong>worst case</strong> is what the hardest 10% of matches reached. A returning player who has met worst case in training has already done the most intense running a match is likely to ask of them.</p>
@@ -178,7 +180,7 @@ export default function Check() {
             {[...res.meta.warnings, ...rep.notes].map((w) => <p key={w} className="mt-2 border-2 border-warn bg-warn-soft px-3 py-2 text-[15px] text-warn">{w}</p>)}
           </section>
 
-          <div className="grid gap-5">
+          {judged && <div className="grid gap-5">
             {byMetric.map(({ m, rows }) => (
               <section key={m} className="card grid min-w-0 gap-4 p-4 lg:grid-cols-[1.7fr_1fr] lg:items-center">
                 <div className="min-w-0">
@@ -201,7 +203,7 @@ export default function Check() {
                 </table>
               </section>
             ))}
-          </div>
+          </div>}
           <p className="text-[15px] text-muted">Worst case is the 90th percentile of {res.group.toLowerCase()} match peaks for that window. These are conditioning exposure targets from broadcast tracking; GPS units and systems measure speed differently, so compare with a player&apos;s own pre-injury data when you have it. Clearance to play stays with the medical team.</p>
         </div>
       )}
