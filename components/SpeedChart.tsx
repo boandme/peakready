@@ -37,8 +37,9 @@ export function SpeedChart({ segs, highlights, total }: { segs: Seg[]; highlight
     if (best) setHover({ t: best.t, v: best.v, det: best.det });
   };
   return (
-    <figure className="overflow-x-auto" tabIndex={0} aria-label="Speed through the match, scrolls sideways on small screens">
+    <figure>
       {/* on phones the chart keeps a readable size and scrolls sideways */}
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Speed through the match, scrolls sideways on small screens">
       <div className="relative min-w-[760px]">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Speed through the match with the hardest windows highlighted">
         {Array.from({ length: ymax / step + 1 }, (_, i) => i * step).map((v) => (
@@ -70,6 +71,10 @@ export function SpeedChart({ segs, highlights, total }: { segs: Seg[]; highlight
         </div>
       )}
       </div>
+      </div>
+      <figcaption className="mt-2 text-sm text-muted">
+        Each point is a 5-second mean, so the line peaks below the 1-second top speed. Dashed lines: 19.8 km/h high-speed running and 25.2 km/h sprinting. Shaded: the hardest 5 minutes by distance and the hardest minute of high-speed running.<span className="sm:hidden"> Scroll sideways for the whole match.</span>
+      </figcaption>
     </figure>
   );
 }
