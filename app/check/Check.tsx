@@ -165,7 +165,7 @@ export default function Check() {
               <li className={`flex items-center gap-2 ${STATUS.below.cls}`}><Mark fill={0} cls="" /><span><strong className="fig">{rep.counts.below}</strong> below typical</span></li>
               {rep.counts.na > 0 && <li className="flex items-center gap-2 text-muted"><Mark fill={-1} cls="" /><span><strong className="fig">{rep.counts.na}</strong> too long for this session</span></li>}
             </ul>
-            <p className="mt-3 text-[15px] text-muted tabular">Session: {rep.minutes.toFixed(1)} tracked minutes · {Math.round(rep.totals.dist).toLocaleString("en-US")} m total · {Math.round(rep.totals.hsr)} m above 19.8 km/h · {Math.round(rep.totals.spr)} m above 25.2 km/h · top speed {rep.totals.topKmh.toFixed(1)} km/h (1-second mean).
+            <p className="mt-3 text-[15px] text-muted tabular">Session: {rep.minutes.toFixed(1)} tracked minutes · {Math.round(rep.totals.dist).toLocaleString("en-US")} m total · {Math.round(rep.totals.hsr).toLocaleString("en-US")} m above 19.8 km/h · {Math.round(rep.totals.spr).toLocaleString("en-US")} m above 25.2 km/h · top speed {rep.totals.topKmh.toFixed(1)} km/h (1-second mean).
               {" "}A typical {res.group.toLowerCase()} match per 90 minutes: {Math.round(res.per90.dist.p50).toLocaleString("en-US")} m total, {Math.round(res.per90.hsr.p50)} m above 19.8 km/h and {Math.round(res.per90.spr.p50)} m above 25.2 km/h.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button className="btn btn-ghost text-[15px]" onClick={downloadReport}>Download results (CSV)</button>
