@@ -53,7 +53,7 @@ export default function Demands() {
           </div>
           <div className="card p-4 text-[15px]">
             <h2 className="text-lg font-semibold">Against the match average</h2>
-            <p className="mt-1 text-muted">Typical match average: <strong className="text-ink">{fmt(avg)} {METRIC_UNIT[metric]}</strong> ({g.per90[metric].p50.toFixed(metric === "acc" ? 1 : 0)} per 90 minutes).</p>
+            <p className="mt-1 text-muted">Typical match average: <strong className="text-ink">{fmt(avg)} {METRIC_UNIT[metric]}</strong> ({Number(g.per90[metric].p50.toFixed(metric === "acc" ? 1 : 0)).toLocaleString("en-US")} {metric === "acc" ? "efforts" : "m"} per 90 minutes).</p>
             <p className="mt-1 text-muted">The typical 1-minute peak is <strong className="text-ink">{avg > 0 ? (band[0].p50 / avg).toFixed(1) : "–"}×</strong> the average; the 10-minute peak is <strong className="text-ink">{avg > 0 ? (band[band.length - 1].p50 / avg).toFixed(1) : "–"}×</strong>.</p>
             {metric === "dist" && <p className="mt-1 text-muted">Power law fit (Delaney et al. 2018): peak ≈ {g.powerlaw.a} × minutes<sup>{g.powerlaw.b}</sup> m/min (median of per-match fits).</p>}
           </div>
