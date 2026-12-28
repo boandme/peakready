@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import normsJson from "@/data/norms.json";
 import { METRIC_LABEL, METRIC_UNIT, type Metric, type Norms } from "@/lib/mdp";
@@ -9,7 +9,21 @@ const norms = normsJson as unknown as Norms;
 const GROUPS = ["Central Defender", "Full Back", "Midfield", "Wide Attacker", "Center Forward", "All outfield"];
 const METRICS: Metric[] = ["dist", "hsr", "spr", "acc"];
 
+/** Two columns (lg and up): the chart card is as tall as the targets table beside it, so the chart gets that height. */
+function useWide() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(m.matches);
+    on();
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
 export default function Demands() {
+  const wide = useWide();
   const [group, setGroup] = useState("Full Back");
   const [metric, setMetric] = useState<Metric>("hsr");
   const g = norms.groups[group];
@@ -34,7 +48,7 @@ export default function Demands() {
         <section className="card min-w-0 p-4 sm:p-5">
           <h2 className="text-xl font-semibold">{group}: {METRIC_LABEL[metric]}</h2>
           <p className="text-[15px] text-muted">{g.n} player-matches with 60+ tracked minutes from {g.players} players · peak {METRIC_UNIT[metric]} in the hardest window</p>
-          <CurveChart windows={norms.windows} band={band} unit={METRIC_UNIT[metric]} title={`${group} ${METRIC_LABEL[metric]} peak by window length`} />
+          <CurveChart windows={norms.windows} band={band} unit={METRIC_UNIT[metric]} title={`${group} ${METRIC_LABEL[metric]} peak by window length`} height={wide ? 440 : 300} />
           {metric === "acc" && <p className="mt-2 bg-warn-soft px-3 py-2 text-[15px] text-warn">Accelerations are rare events (about one every few minutes), so short-window values move in steps and are less reliable than the running metrics.</p>}
         </section>
         <section className="space-y-4">
