@@ -10,6 +10,9 @@ page.on("pageerror", (e) => console.log("pageerror", e.message));
 const shot = async (name, y = 0) => { await page.evaluate((yy) => window.scrollTo(0, yy), y); await page.waitForTimeout(400); await page.screenshot({ path: `${out}/${name}` }); };
 
 await page.goto(URL); await page.waitForTimeout(600); await shot("01-landing.png");
+await page.goto(`${URL}/plan`); await page.getByText("Hold at least").waitFor(); await page.waitForTimeout(400);
+const seg = await page.getByRole("group", { name: "Drill length" }).boundingBox();
+await shot("02-next-session.png", Math.max(0, (seg?.y ?? 200) - 38));
 await page.goto(`${URL}/demands`); await page.waitForTimeout(500);
 await page.getByRole("button", { name: "Wide Attacker" }).click();
 await page.getByRole("button", { name: "High-speed running" }).click();
