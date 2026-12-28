@@ -5,6 +5,8 @@ export type Report = {
   counts: { worst: number; typical: number; below: number; na: number };
   gaps: { metric: "dist" | "hsr" | "spr"; window: number; value: number; p90: number; pct: number }[];
   fit: { a: number; b: number; r2: number } | null; headline: string; next: string | null; notes: string[];
+  /** per metric, the first window whose session value is only a lower bound (tracking gaps) */
+  lowerFrom: Partial<Record<"dist" | "hsr" | "spr", number>>;
 };
 
 const NAME = { dist: "total distance", hsr: "high-speed running", spr: "sprinting" } as const;
@@ -47,5 +49,5 @@ export function buildReport(v: number[], g: GroupNorms, group: string): Report {
     headline = `Biggest gap: the ${g0.window}-minute peak of ${NAME[g0.metric]} was ${g0.value.toFixed(1)} m/min, ${g0.pct}% of the ${group.toLowerCase()} worst case (${g0.p90.toFixed(1)}).`;
     next = `What to work on: a ${g0.window}-minute block of ${NAME[g0.metric]} at about ${g0.p90.toFixed(1)} m/min (this session: ${g0.value.toFixed(1)}), then check again before full-match minutes.`;
   }
-  return { minutes: t.minutes, curve: c, rows, totals: t, counts, gaps, fit: powerLaw(WINDOWS, c.dist), headline, next, notes };
+  return { minutes: t.minutes, curve: c, rows, totals: t, counts, gaps, fit: powerLaw(WINDOWS, c.dist), headline, next, notes, lowerFrom: cut };
 }

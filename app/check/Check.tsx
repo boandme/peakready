@@ -196,6 +196,7 @@ export default function Check() {
                 <h2 className="text-xl font-semibold">{METRIC_LABEL[m]}</h2>
                 <div className="print:hidden"><CurveChart windows={res.windows} band={res.windows.map((w) => res.metrics[m][String(w)])} session={rep.curve[m]} unit="m/min" title={`${METRIC_LABEL[m]}: session against ${res.group} match peaks`} height={250} /></div>
                 </div>
+                <div className="min-w-0">
                 <table className="w-full text-left text-[15px] max-[359px]:text-[13px]">
                   <caption className="sr-only">{METRIC_LABEL[m]}: session peak against worst case, by window</caption>
                   <thead><tr className="border-b-2 border-ink"><th className="py-1 pr-2 font-semibold">Window</th><th className="whitespace-nowrap py-1 pr-2 text-right font-semibold"><span className="mr-1 inline-block h-[3px] w-4 bg-session align-middle" aria-hidden="true" />Session</th><th className="whitespace-nowrap py-1 pr-2 text-right font-semibold">Worst case</th><th className="py-1 font-semibold">Status</th></tr></thead>
@@ -203,13 +204,15 @@ export default function Check() {
                     {rows.map((r) => (
                       <tr key={r.window} className="border-b border-line">
                         <td className="fig py-1.5 pr-2 print:py-0.5">{r.window} min</td>
-                        <td className="fig py-1.5 pr-2 text-right">{r.value === null ? "–" : r.value.toFixed(1)}</td>
+                        <td className="fig py-1.5 pr-2 text-right">{r.value === null ? "–" : r.window >= (rep.lowerFrom[m] ?? Infinity) ? <><span aria-hidden="true">≥</span><span className="sr-only">at least </span>{r.value.toFixed(1)}</> : r.value.toFixed(1)}</td>
                         <td className="fig py-1.5 pr-2 text-right">{r.p90.toFixed(1)}{r.ofP90 === null ? "" : <span className="ml-1 font-normal text-muted">({pctOfWorst(r.ofP90)}%)</span>}</td>
                         <td className={`py-1.5 ${STATUS[r.status].cls}`}><span className="flex items-center gap-2"><Mark fill={STATUS[r.status].fill} cls="" /><span className="sm:hidden">{STATUS[r.status].tiny}</span><span className="hidden sm:inline">{STATUS[r.status].short}</span></span></td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+                {rep.lowerFrom[m] !== undefined && <p className="mt-1 text-[14px] text-muted">≥ from {rep.lowerFrom[m]} minutes: a lower bound, because of tracking gaps (see the note above). The player may have done more.</p>}
+                </div>
               </section>
             ))}
           </div>}

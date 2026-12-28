@@ -134,10 +134,13 @@ describe("report", () => {
     expect(n).toMatch(/^Sprinting drops from 1920 m in the best 4 minutes to \d+ m in the best 5\. A window counts only where at least 75%/);
     expect(n).toMatch(/lower bound, left out of the biggest gap/);
     expect(r.gaps.find((x) => x.metric === "spr")!.window).toBeLessThan(5);
+    expect(r.lowerFrom.spr).toBe(5);
   });
   it("adds no tracking note when every second is tracked", () => {
     const v = [...Array(240).fill(8), ...Array(1260).fill(1.5)];
-    expect(buildReport(v, g, "Midfield").notes.some((x) => /lower bound/.test(x))).toBe(false);
+    const r = buildReport(v, g, "Midfield");
+    expect(r.notes.some((x) => /lower bound/.test(x))).toBe(false);
+    expect(r.lowerFrom).toEqual({});
   });
   it("says when a session is too short", () => {
     const r = buildReport(Array(30).fill(4), g, "Midfield");
