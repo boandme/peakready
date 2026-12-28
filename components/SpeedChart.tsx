@@ -6,11 +6,13 @@ export type Highlight = { start: number; len: number; label: string; color: stri
 type Seg = { label: string; offset: number; v: number[]; det: number[] }; // offset = match second of v[0]
 
 /** Speed through the match (km/h, 5-second means), thresholds, peak windows and camera coverage. */
-export function SpeedChart({ segs, highlights, total }: { segs: Seg[]; highlights: Highlight[]; total: number }) {
+/** The axis runs from `start` (the player's first second on the pitch) to `total`, so a late substitute's minutes fill the chart. */
+export function SpeedChart({ segs, highlights, total, start = 0 }: { segs: Seg[]; highlights: Highlight[]; total: number; start?: number }) {
   const [hover, setHover] = useState<{ t: number; v: number | null; det: number | null } | null>(null);
   const W = 1000, H = 310, L = 52, R = 16, T = 16, B = 62;
   const ymax = 36;
-  const x = (s: number) => L + (s / total) * (W - L - R);
+  const span = Math.max(1, total - start);
+  const x = (s: number) => L + ((s - start) / span) * (W - L - R);
   const y = (kmh: number) => T + (1 - Math.min(kmh, ymax) / ymax) * (H - T - B);
   const BIN = 5;
   const paths: string[] = [];
@@ -31,7 +33,7 @@ export function SpeedChart({ segs, highlights, total }: { segs: Seg[]; highlight
   const step = niceStep(ymax / 5);
   const onMove = (e: React.MouseEvent<SVGRectElement>) => {
     const r = (e.target as SVGRectElement).getBoundingClientRect();
-    const t = ((e.clientX - r.left) / r.width) * total;
+    const t = start + ((e.clientX - r.left) / r.width) * span;
     let best = bins[0];
     for (const b of bins) if (Math.abs(b.t - t) < Math.abs(best.t - t)) best = b;
     if (best) setHover({ t: best.t, v: best.v, det: best.det });
@@ -58,7 +60,7 @@ export function SpeedChart({ segs, highlights, total }: { segs: Seg[]; highlight
         <text x={W - R - 4} y={y(19.8) - 7} textAnchor="end" fontSize="15" fill="#4a5361" stroke="#fff" strokeWidth={4} paintOrder="stroke">19.8 km/h high-speed</text>
         <text x={W - R - 4} y={y(25.2) - 7} textAnchor="end" fontSize="15" fill="#4a5361" stroke="#fff" strokeWidth={4} paintOrder="stroke">25.2 km/h sprint</text>
         {/* camera coverage strip */}
-        {bins.map((b, i) => <rect key={i} x={x(b.t)} y={H - B + 8} width={Math.max(0.6, x(b.t + BIN) - x(b.t))} height={8} fill="#111827" opacity={0.1 + 0.9 * b.det} />)}
+        {bins.map((b, i) => <rect key={i} x={x(b.t)} y={H - B + 8} width={Math.max(0.6, x(Math.min(b.t + BIN, total)) - x(b.t))} height={8} fill="#111827" opacity={0.1 + 0.9 * b.det} />)}
         <text x={L} y={H - B + 36} fontSize="15" fill="#4a5361">Camera coverage (dark = player on screen, light = position extrapolated)</text>
         {segs.map((s) => <text key={s.label} x={x(s.offset)} y={H - 6} fontSize="15" fill="#4a5361">{s.label}</text>)}
         <text x={12} y={T} fontSize="15" fill="#4a5361" transform={`rotate(-90 12 ${T})`} textAnchor="end">km/h</text>

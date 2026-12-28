@@ -50,7 +50,10 @@ export default function Explorer() {
     let offset = 0;
     const segs = player.series.map((s, k) => {
       const base = k === 0 ? 0 : offset + 120;
-      const seg = { label: s.period === 1 ? "1st half" : s.period === 2 ? "2nd half" : `Period ${s.period}`, offset: base + s.start, v: s.v.map((x) => (x < 0 ? -1 : x / 10)), det: s.det };
+      const half = s.period === 1 ? "1st half" : s.period === 2 ? "2nd half" : `Period ${s.period}`;
+      // a player who came on late: say from when, since the axis starts at their first second
+      const from = k === 0 && s.start >= 60 ? `, from ${Math.floor(s.start / 60)}:${String(Math.floor(s.start % 60)).padStart(2, "0")}` : "";
+      const seg = { label: half + from, offset: base + s.start, v: s.v.map((x) => (x < 0 ? -1 : x / 10)), det: s.det };
       offset = base + s.start + s.v.length;
       return seg;
     });
@@ -101,7 +104,7 @@ export default function Explorer() {
               <h2 className="text-2xl font-semibold">{player.name} <span className="text-base font-normal text-muted">{player.group} · {player.team}</span></h2>
               <button className="btn btn-ghost" onClick={sendToCheck}>Use as a session in the readiness check</button>
             </div>
-            <SpeedChart segs={view.segs} highlights={view.highlights} total={view.total} />
+            <SpeedChart segs={view.segs} highlights={view.highlights} total={view.total} start={view.segs[0]?.offset ?? 0} />
           </section>
           <dl className="card grid grid-cols-2 lg:grid-cols-4">
             {[
