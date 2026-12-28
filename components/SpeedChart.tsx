@@ -66,7 +66,8 @@ export function SpeedChart({ segs, highlights, total, start = 0 }: { segs: Seg[]
         {segs.map((s) => <text key={s.label} x={x(s.offset)} y={H - 6} fontSize="15" fill="#4a5361">{s.label}</text>)}
         <text x={12} y={T} fontSize="15" fill="#4a5361" transform={`rotate(-90 12 ${T})`} textAnchor="end">km/h</text>
         {hover && <line x1={x(hover.t)} x2={x(hover.t)} y1={T} y2={H - B} stroke="#9aa5b1" />}
-        <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="transparent" onMouseMove={onMove} onMouseLeave={() => setHover(null)} />
+        {/* a tap on a phone shows the value and keeps it (the browser sends a mouse leave right after a tap) */}
+        <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="transparent" onMouseMove={onMove} onClick={onMove} onPointerLeave={(e) => { if (e.pointerType === "mouse") setHover(null); }} />
       </svg>
       {hover && (
         <div className="chart-tip" style={{ left: `${(x(hover.t) / W) * 100}%`, top: "6%", transform: "translate(-50%, 0)" }}>
