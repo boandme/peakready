@@ -125,6 +125,20 @@ describe("report", () => {
     expect(r.counts.below).toBeGreaterThan(0);
     expect(r.next).toMatch(/^What to work on: a \d+-minute block of (high-speed running|sprinting) at about \d+\.\d m\/min \(this session: 0\.0\)/);
   });
+  it("says when untracked seconds cut a longer window short", () => {
+    // 3 minutes of sprinting at 8 m/s, then 2 untracked minutes, then 20 minutes of walking: the best 4 minutes are
+    // 75% tracked and count; no 5-minute window around the sprint is tracked enough
+    const v = [...Array(180).fill(8), ...Array(120).fill(-1), ...Array(1200).fill(1.5)];
+    const r = buildReport(v, g, "Midfield");
+    const n = r.notes.find((x) => x.startsWith("Sprinting drops"));
+    expect(n).toMatch(/^Sprinting drops from 1920 m in the best 4 minutes to \d+ m in the best 5\. A window counts only where at least 75%/);
+    expect(n).toMatch(/lower bound, left out of the biggest gap/);
+    expect(r.gaps.find((x) => x.metric === "spr")!.window).toBeLessThan(5);
+  });
+  it("adds no tracking note when every second is tracked", () => {
+    const v = [...Array(240).fill(8), ...Array(1260).fill(1.5)];
+    expect(buildReport(v, g, "Midfield").notes.some((x) => /lower bound/.test(x))).toBe(false);
+  });
   it("says when a session is too short", () => {
     const r = buildReport(Array(30).fill(4), g, "Midfield");
     expect(r.headline).toMatch(/Not enough tracked data/);

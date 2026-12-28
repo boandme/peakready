@@ -1,4 +1,4 @@
-import { compare, curve, pctOfWorst, totals, powerLaw, WINDOWS, type GroupNorms, type Row } from "./mdp";
+import { compare, COVER, curve, pctOfWorst, totals, powerLaw, WINDOWS, type GroupNorms, type Row } from "./mdp";
 
 export type Report = {
   minutes: number; curve: ReturnType<typeof curve>; rows: Row[]; totals: ReturnType<typeof totals>;
@@ -15,13 +15,24 @@ export function buildReport(v: number[], g: GroupNorms, group: string): Report {
   const t = totals(v);
   const counts = { worst: 0, typical: 0, below: 0, na: 0 };
   for (const r of rows) counts[r.status === "worst-case" ? "worst" : r.status === "typical" ? "typical" : r.status === "below" ? "below" : "na"]++;
+  const notes: string[] = [];
+  const cut: Partial<Record<"dist" | "hsr" | "spr", number>> = {}; // windows from here on are lower bounds
+  for (const m of ["dist", "hsr", "spr"] as const) {
+    // With full tracking, the best window of a longer length holds at least the metres of the best shorter one.
+    // A clear drop in metres means the busiest stretch sits next to untracked seconds.
+    const i = WINDOWS.findIndex((w, k) => k > 0 && c[m][k] !== null && c[m][k - 1] !== null
+      && (c[m][k] as number) * w < 0.9 * (c[m][k - 1] as number) * WINDOWS[k - 1]);
+    if (i < 0) continue;
+    cut[m] = WINDOWS[i];
+    const before = Math.round((c[m][i - 1] as number) * WINDOWS[i - 1]), after = Math.round((c[m][i] as number) * WINDOWS[i]);
+    notes.push(`${NAME[m][0].toUpperCase()}${NAME[m].slice(1)} drops from ${before} m in the best ${WINDOWS[i - 1]} minutes to ${after} m in the best ${WINDOWS[i]}. A window counts only where at least ${Math.round(COVER * 100)}% of it was tracked, and the busiest stretch sits next to untracked seconds or the end of the data, so ${NAME[m]} from ${WINDOWS[i]} minutes on is a lower bound, left out of the biggest gap: the player may have done more.`);
+  }
   const gaps = (["dist", "hsr", "spr"] as const).map((m) => {
-    const rs = rows.filter((r) => r.metric === m && r.value !== null);
+    const rs = rows.filter((r) => r.metric === m && r.value !== null && r.window < (cut[m] ?? Infinity));
     if (!rs.length) return null;
     const worst = rs.reduce((a, b) => ((a.ofP90 ?? 9) <= (b.ofP90 ?? 9) ? a : b));
     return { metric: m, window: worst.window, value: worst.value!, p90: worst.p90, pct: pctOfWorst(worst.ofP90 ?? 0) };
   }).filter((x): x is NonNullable<typeof x> => !!x);
-  const notes: string[] = [];
   if (t.minutes < 10) notes.push("This session is shorter than 10 minutes, so the 10-minute window can't be checked.");
   const judged = rows.length - counts.na;
   let headline: string;
