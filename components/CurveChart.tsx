@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { niceStep, tipShift } from "@/lib/chartScale";
+
+export { niceStep };
 
 /** Width of the drawing in CSS pixels, so the viewBox matches the screen and chart text stays at its set size. */
 export function useChartWidth(fallback = 720, min = 520) {
@@ -65,7 +68,7 @@ export function CurveChart({ windows, band, session, unit, title, sessionLabel =
         {hover !== null && <line x1={x(windows[hover])} x2={x(windows[hover])} y1={T} y2={H - B} stroke="#9aa5b1" strokeDasharray="3 3" />}
         {windows.map((w, i) => {
           const half = i === 0 ? (x(windows[1]) - x(w)) / 2 : i === last ? (x(w) - x(windows[i - 1])) / 2 : (x(windows[i + 1]) - x(windows[i - 1])) / 4;
-          return <rect key={w} x={x(w) - half} y={T} width={half * 2} height={H - T - B} fill="transparent" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} />;
+          return <rect key={w} x={x(w) - half} y={T} width={half * 2} height={H - T - B} fill="transparent" onMouseEnter={() => setHover(i)} onClick={() => setHover(i)} onPointerLeave={(e) => { if (e.pointerType === "mouse") setHover(null); }} />;
         })}
       </svg>
       <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[14px]" aria-hidden="true">
@@ -73,7 +76,7 @@ export function CurveChart({ windows, band, session, unit, title, sessionLabel =
         <li className="flex items-center gap-1.5"><span className="inline-block h-3 w-5" style={{ background: C.band }} />Shaded: middle half of matches</li>
       </ul>
       {hover !== null && (
-        <div className="chart-tip" style={{ left: `${(x(windows[hover]) / W) * 100}%`, top: `${(T / H) * 100 + 4}%`, transform: "translate(-50%, 0)" }}>
+        <div className="chart-tip" style={{ left: `${(x(windows[hover]) / W) * 100}%`, top: `${(T / H) * 100 + 4}%`, transform: `translate(${tipShift(x(windows[hover]) / W)}, 0)` }}>
           <strong>{windows[hover]}-minute peak</strong><br />
           Worst case {band[hover].p90.toFixed(1)} · typical {band[hover].p50.toFixed(1)} {unit}<br />
           Middle half of players {band[hover].p25.toFixed(1)}–{band[hover].p75.toFixed(1)}
@@ -83,10 +86,4 @@ export function CurveChart({ windows, band, session, unit, title, sessionLabel =
     </figure>
     </div>
   );
-}
-
-export function niceStep(raw: number) {
-  const p = Math.pow(10, Math.floor(Math.log10(raw)));
-  const m = raw / p;
-  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
 }
