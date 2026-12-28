@@ -105,7 +105,7 @@ export default function Explorer() {
           </section>
           <dl className="card grid grid-cols-2 lg:grid-cols-4">
             {[
-              ["Distance", `${(summary as unknown as { dist: number }).dist.toLocaleString()} m`, `${Math.round(player.minutes)} minutes played`],
+              ["Distance", `${(summary as unknown as { dist: number }).dist.toLocaleString()} m`, `${Math.round(player.minutes)} minute${Math.round(player.minutes) === 1 ? "" : "s"} played`],
               ["High-speed running", `${(summary as unknown as { hsr: number }).hsr} m`, `sprinting ${(summary as unknown as { spr: number }).spr} m`],
               ["Top speed", `${(summary as unknown as { top: number }).top} km/h`, "1-second mean, broadcast tracking"],
               ["On camera", `${Math.round(summary.det * 100)}%`, "of frames; the rest are extrapolated"],

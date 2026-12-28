@@ -73,7 +73,7 @@ export function SpeedChart({ segs, highlights, total }: { segs: Seg[]; highlight
       </div>
       </div>
       <figcaption className="mt-2 text-sm text-muted">
-        Each point is a 5-second mean, so the line peaks below the 1-second top speed. Dashed lines: 19.8 km/h high-speed running and 25.2 km/h sprinting. Shaded: the hardest 5 minutes by distance and the hardest minute of high-speed running.<span className="sm:hidden"> Scroll sideways for the whole match.</span>
+        Each point is a 5-second mean, so the line peaks below the 1-second top speed. Dashed lines: 19.8 km/h high-speed running and 25.2 km/h sprinting.{highlights.length > 0 && " Shaded: the hardest 5 minutes by distance and the hardest minute of high-speed running."}<span className="sm:hidden"> Scroll sideways for the whole match.</span>
       </figcaption>
     </figure>
   );
