@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
 import { niceStep } from "./CurveChart";
+import { clockAt } from "@/lib/series";
 
 export type Highlight = { start: number; len: number; label: string; color: string };
-type Seg = { label: string; offset: number; v: number[]; det: number[] }; // offset = match second of v[0]
+type Seg = { label: string; offset: number; v: number[]; det: number[]; half?: string; clock?: number }; // offset = chart second of v[0]; clock = match-clock second of v[0]
 
 /** Speed through the match (km/h, 5-second means), thresholds, peak windows and camera coverage. */
 /** The axis runs from `start` (the player's first second on the pitch) to `total`, so a late substitute's minutes fill the chart. */
@@ -69,7 +70,7 @@ export function SpeedChart({ segs, highlights, total, start = 0 }: { segs: Seg[]
       </svg>
       {hover && (
         <div className="chart-tip" style={{ left: `${(x(hover.t) / W) * 100}%`, top: "6%", transform: "translate(-50%, 0)" }}>
-          Minute {Math.floor(hover.t / 60)}:{String(Math.floor(hover.t % 60)).padStart(2, "0")} · {hover.v === null ? "not tracked" : `${hover.v.toFixed(1)} km/h`}{hover.det !== null && ` · ${Math.round(hover.det * 100)}% on camera`}
+          {clockAt(segs, hover.t)} · {hover.v === null ? "not tracked" : `${hover.v.toFixed(1)} km/h`}{hover.det !== null && ` · ${Math.round(hover.det * 100)}% on camera`}
         </div>
       )}
       </div>

@@ -21,3 +21,11 @@ export async function loadPlayerSeries(matchId: number, playerId: number): Promi
   });
   return out;
 }
+
+/** "2nd half, 57:30": the match clock (2nd half from 45:00) at chart second t, from the segment that holds it. */
+export function clockAt(segs: { offset: number; half?: string; clock?: number }[], t: number): string {
+  const seg = [...segs].reverse().find((s) => t >= s.offset) ?? segs[0];
+  if (!seg || seg.clock === undefined) return `Minute ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  const c = Math.max(0, seg.clock + (t - seg.offset));
+  return `${seg.half ? seg.half + ", " : ""}${Math.floor(c / 60)}:${String(Math.floor(c % 60)).padStart(2, "0")}`;
+}

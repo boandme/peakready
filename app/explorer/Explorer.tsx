@@ -52,8 +52,10 @@ export default function Explorer() {
       const base = k === 0 ? 0 : offset + 120;
       const half = s.period === 1 ? "1st half" : s.period === 2 ? "2nd half" : `Period ${s.period}`;
       // a player who came on late: say from when, since the axis starts at their first second
-      const from = k === 0 && s.start >= 60 ? `, from ${Math.floor(s.start / 60)}:${String(Math.floor(s.start % 60)).padStart(2, "0")}` : "";
-      const seg = { label: half + from, offset: base + s.start, v: s.v.map((x) => (x < 0 ? -1 : x / 10)), det: s.det };
+      // match clock: the 2nd half starts at 45:00, extra time at 90:00 and 105:00
+      const clock = ([0, 0, 2700, 5400, 6300][s.period] ?? 0) + s.start;
+      const from = k === 0 && s.start >= 60 ? `, from ${Math.floor(clock / 60)}:${String(Math.floor(clock % 60)).padStart(2, "0")}` : "";
+      const seg = { label: half + from, half, clock, offset: base + s.start, v: s.v.map((x) => (x < 0 ? -1 : x / 10)), det: s.det };
       offset = base + s.start + s.v.length;
       return seg;
     });
