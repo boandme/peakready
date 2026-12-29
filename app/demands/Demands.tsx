@@ -60,7 +60,7 @@ export default function Demands() {
               <thead><tr className="border-b border-line text-muted"><th className="py-1.5 font-semibold">Window</th><th className="font-semibold">Middle half</th><th className="font-semibold">Typical</th><th className="font-semibold">Worst case</th><th className="font-semibold">In the drill</th></tr></thead>
               <tbody>
                 {norms.windows.map((w, i) => (
-                  <tr key={w} className="border-b border-line/60"><td className="py-1.5">{w} min</td><td>{fmt(band[i].p25)}–{fmt(band[i].p75)}</td><td>{fmt(band[i].p50)}</td><td className="font-semibold">{fmt(band[i].p90)}</td><td>{metric === "acc" ? `${(band[i].p90 * w).toFixed(1)}` : `${Math.round(band[i].p90 * w)} m`}</td></tr>
+                  <tr key={w} className="border-b border-line/60"><td className="py-1.5">{w} min</td><td>{fmt(band[i].p25)}–{fmt(band[i].p75)}</td><td>{fmt(band[i].p50)}</td><td className="font-semibold">{fmt(band[i].p90)}</td><td>{metric === "acc" ? `${(band[i].p90 * w).toFixed(1)}` : `${Math.round(band[i].p90 * w)} m`}</td></tr>
                 ))}
               </tbody>
             </table>

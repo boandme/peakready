@@ -58,8 +58,8 @@ export function SpeedChart({ segs, highlights, total, start = 0 }: { segs: Seg[]
         <line x1={L} x2={W - R} y1={y(19.8)} y2={y(19.8)} stroke="#8a5300" strokeDasharray="5 4" />
         <line x1={L} x2={W - R} y1={y(25.2)} y2={y(25.2)} stroke="#b42318" strokeDasharray="5 4" />
         {paths.map((d, i) => <path key={i} d={d} fill="none" stroke="#111827" strokeWidth={1.3} strokeLinejoin="round" />)}
-        <text x={W - R - 4} y={y(19.8) - 7} textAnchor="end" fontSize="15" fill="#4a5361" stroke="#fff" strokeWidth={4} paintOrder="stroke">19.8 km/h high-speed</text>
-        <text x={W - R - 4} y={y(25.2) - 7} textAnchor="end" fontSize="15" fill="#4a5361" stroke="#fff" strokeWidth={4} paintOrder="stroke">25.2 km/h sprint</text>
+        <text x={W - R - 4} y={y(19.8) - 7} textAnchor="end" fontSize="15" fill="#4a5361" stroke="#fff" strokeWidth={4} paintOrder="stroke">19.8 km/h high-speed</text>
+        <text x={W - R - 4} y={y(25.2) - 7} textAnchor="end" fontSize="15" fill="#4a5361" stroke="#fff" strokeWidth={4} paintOrder="stroke">25.2 km/h sprint</text>
         {/* camera coverage strip */}
         {bins.map((b, i) => <rect key={i} x={x(b.t)} y={H - B + 8} width={Math.max(0.6, x(Math.min(b.t + BIN, total)) - x(b.t))} height={8} fill="#111827" opacity={0.1 + 0.9 * b.det} />)}
         <text x={L} y={H - B + 36} fontSize="15" fill="#4a5361">Camera coverage (dark = player on screen, light = position extrapolated)</text>
@@ -71,13 +71,13 @@ export function SpeedChart({ segs, highlights, total, start = 0 }: { segs: Seg[]
       </svg>
       {hover && (
         <div className="chart-tip" style={{ left: `${(x(hover.t) / W) * 100}%`, top: "6%", transform: "translate(-50%, 0)" }}>
-          {clockAt(segs, hover.t)} · {hover.v === null ? "not tracked" : `${hover.v.toFixed(1)} km/h`}{hover.det !== null && ` · ${Math.round(hover.det * 100)}% on camera`}
+          {clockAt(segs, hover.t)} · {hover.v === null ? "not tracked" : `${hover.v.toFixed(1)} km/h`}{hover.det !== null && ` · ${Math.round(hover.det * 100)}% on camera`}
         </div>
       )}
       </div>
       </div>
       <figcaption className="mt-2 text-sm text-muted">
-        Each point is a 5-second mean, so the line peaks below the 1-second top speed. Dashed lines: 19.8 km/h high-speed running and 25.2 km/h sprinting.{highlights.length > 0 && " Shaded: the hardest 5 minutes by distance and the hardest minute of high-speed running."}<span className="sm:hidden"> Scroll sideways for the rest of the chart.</span>
+        Each point is a 5-second mean, so the line peaks below the 1-second top speed. Dashed lines: 19.8 km/h high-speed running and 25.2 km/h sprinting.{highlights.length > 0 && " Shaded: the hardest 5 minutes by distance and the hardest minute of high-speed running."}<span className="sm:hidden"> Scroll sideways for the rest of the chart.</span>
       </figcaption>
     </figure>
   );

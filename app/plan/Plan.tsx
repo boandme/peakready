@@ -74,7 +74,7 @@ export default function Plan() {
             {GROUPS.map((x) => <button key={x} aria-pressed={x === group} onClick={() => setGroup(x)}>{x}</button>)}
           </div>
           <div className="seg self-start" role="group" aria-label="Drill length">
-            {WINDOWS.map((x) => <button key={x} aria-pressed={x === w} onClick={() => setW(x)}>{x} min</button>)}
+            {WINDOWS.map((x) => <button key={x} aria-pressed={x === w} onClick={() => setW(x)}>{x} min</button>)}
           </div>
         </div>
       </div>
@@ -86,7 +86,7 @@ export default function Plan() {
           <section className="card mt-6 p-5 print:mt-0" aria-labelledby="find-h">
             <p className="text-[15px] font-semibold text-muted">{group} · {w}-minute drill · {hsr.t.n} player-matches from {hsr.t.players} players</p>
             <h2 id="find-h" className="mt-1 text-3xl font-bold print:text-2xl">
-              Hold at least <span className="fig">{show("hsr", drillTotal(hsr.t.p90, w))}</span> above 19.8 km/h in {w} minutes to match the hardest {w} minutes of 9 in 10 matches.
+              Hold at least <span className="fig">{show("hsr", drillTotal(hsr.t.p90, w))}</span> above 19.8 km/h in {w} minutes to match the hardest {w} minutes of 9 in 10 matches.
             </h2>
             <p className="mt-2 max-w-4xl text-[17px] print:text-[13px]">
               A typical match asks for <strong className="fig">{show("hsr", drillTotal(hsr.t.p50, w))}</strong>. With a different set of matches the worst-case figure could plausibly sit anywhere from <strong className="fig">{show("hsr", drillTotal(hsr.t.lo, w))}</strong> to <strong className="fig">{show("hsr", drillTotal(hsr.t.hi, w))}</strong>, so for a first exposure aim for the lower end, and for clearance aim for the target. {hsr.tr.text}

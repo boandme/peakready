@@ -47,7 +47,7 @@ export default function Check() {
       const subs: Example[] = [], full: Example[] = [];
       for (const m of idx) for (const p of m.players) {
         if (!GROUPS.includes(p.group)) continue;
-        const ex = { key: `${m.id}:${p.id}`, label: `${p.name} (${p.group}, ${p.team}) · ${Math.round(p.minutes)} min · ${m.home} v ${m.away}`, matchId: m.id, playerId: p.id, group: p.group };
+        const ex = { key: `${m.id}:${p.id}`, label: `${p.name} (${p.group}, ${p.team}) · ${Math.round(p.minutes)} min · ${m.home} v ${m.away}`, matchId: m.id, playerId: p.id, group: p.group };
         if (p.minutes >= 18 && p.minutes <= 40) subs.push({ ...ex, kind: "sub" }); else if (p.minutes >= 88) full.push({ ...ex, kind: "full" });
       }
       const pick = [...subs.slice(0, 14), ...full.filter((_, i) => i % 9 === 0).slice(0, 10)];
@@ -112,7 +112,7 @@ export default function Check() {
     const lines = ["metric,window_min,session_m_per_min,typical_peak,worst_case_p90,percent_of_worst_case,status"];
     for (const r of res.report.rows) lines.push([r.metric, r.window, r.value ?? "", r.p50, r.p90, r.ofP90 === null ? "" : pctOfWorst(r.ofP90), r.status].join(","));
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([`# PeakReady readiness check: ${label} vs ${res.group}\n` + lines.join("\n")], { type: "text/csv" }));
+    a.href = URL.createObjectURL(new Blob([`# PeakReady readiness check: ${label.replace(/\u00a0/g, " ")} vs ${res.group}\n` + lines.join("\n")], { type: "text/csv" }));
     a.download = "peakready-report.csv"; a.click();
   };
   const rep = res?.report;
@@ -178,8 +178,8 @@ export default function Check() {
               {rep.counts.gap > 0 && <li className="flex items-center gap-2 text-muted"><Mark fill={-1} cls="" /><span><strong className="fig">{rep.counts.gap}</strong> not known (tracking gaps)</span></li>}
               {rep.counts.na > 0 && <li className="flex items-center gap-2 text-muted"><Mark fill={-1} cls="" /><span><strong className="fig">{rep.counts.na}</strong> too long for this session</span></li>}
             </ul>}
-            <p className="mt-3 text-[15px] text-muted tabular">Session: {rep.minutes.toFixed(1)} tracked minutes · {Math.round(rep.totals.dist).toLocaleString("en-US")} m total · {Math.round(rep.totals.hsr).toLocaleString("en-US")} m above 19.8 km/h · {Math.round(rep.totals.spr).toLocaleString("en-US")} m above 25.2 km/h · top speed {rep.totals.topKmh.toFixed(1)} km/h (1-second mean).
-              {" "}A typical {res.group.toLowerCase()} match per 90 minutes: {Math.round(res.per90.dist.p50).toLocaleString("en-US")} m total, {Math.round(res.per90.hsr.p50)} m above 19.8 km/h and {Math.round(res.per90.spr.p50)} m above 25.2 km/h.</p>
+            <p className="mt-3 text-[15px] text-muted tabular">Session: {rep.minutes.toFixed(1)} tracked minutes · {Math.round(rep.totals.dist).toLocaleString("en-US")} m total · {Math.round(rep.totals.hsr).toLocaleString("en-US")} m above 19.8 km/h · {Math.round(rep.totals.spr).toLocaleString("en-US")} m above 25.2 km/h · top speed {rep.totals.topKmh.toFixed(1)} km/h (1-second mean).
+              {" "}A typical {res.group.toLowerCase()} match per 90 minutes: {Math.round(res.per90.dist.p50).toLocaleString("en-US")} m total, {Math.round(res.per90.hsr.p50)} m above 19.8 km/h and {Math.round(res.per90.spr.p50)} m above 25.2 km/h.</p>
             {judged && <div className="mt-3 flex flex-wrap gap-2">
               <button className="btn btn-ghost text-[15px]" onClick={downloadReport}>Download results (CSV)</button>
               <button className="btn btn-ghost text-[15px]" onClick={() => window.print()}>Print</button>
@@ -205,7 +205,7 @@ export default function Check() {
                   <tbody>
                     {rows.map((r) => (
                       <tr key={r.window} className="border-b border-line">
-                        <td className="fig py-1.5 pr-2 print:py-0.5">{r.window} min</td>
+                        <td className="fig py-1.5 pr-2 print:py-0.5">{r.window} min</td>
                         <td className="fig py-1.5 pr-2 text-right">{r.value === null ? "–" : r.window >= (rep.lowerFrom[m] ?? Infinity) ? <><span aria-hidden="true">≥</span><span className="sr-only">at least </span>{r.value.toFixed(1)}</> : r.value.toFixed(1)}</td>
                         <td className="fig py-1.5 pr-2 text-right">{r.p90.toFixed(1)}{r.ofP90 === null ? "" : <span className="ml-1 font-normal text-muted">({pctOfWorst(r.ofP90)}%)</span>}</td>
                         <td className={`py-1.5 ${STATUS[r.status].cls}`}><span className="flex items-center gap-2"><Mark fill={STATUS[r.status].fill} cls="" /><span className="sm:hidden">{STATUS[r.status].tiny}</span><span className="hidden sm:inline">{STATUS[r.status].short}</span></span></td>

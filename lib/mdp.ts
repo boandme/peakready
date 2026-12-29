@@ -141,7 +141,7 @@ export function parseCsv(text: string): ParsedSession {
     if (x < 0) { negative++; continue; }
     sum[i] += x; cnt[i]++;
   }
-  if (capped) warnings.push(`${capped} samples were faster than 11 m/s (39.6 km/h) and were capped as likely errors.`);
+  if (capped) warnings.push(`${capped} samples were faster than 11 m/s (39.6 km/h) and were capped as likely errors.`);
   if (negative) warnings.push(`${negative} samples had a negative speed and were left out; check the speed column.`);
   if (hz < 1) warnings.push("Data is sampled slower than once a second; short peaks will be underestimated.");
   const v = Array.from(sum, (s, i) => (cnt[i] ? s / cnt[i] : -1));
@@ -171,7 +171,7 @@ export function compare(c: Curve, g: GroupNorms, windows = WINDOWS): Row[] {
 }
 
 export const METRIC_LABEL: Record<Metric, string> = {
-  dist: "Total distance", hsr: "High-speed running (>19.8 km/h)", spr: "Sprinting (>25.2 km/h)", acc: "Accelerations (>3 m/s²)",
+  dist: "Total distance", hsr: "High-speed running (>19.8 km/h)", spr: "Sprinting (>25.2 km/h)", acc: "Accelerations (>3 m/s²)",
 };
 export const METRIC_UNIT: Record<Metric, string> = { dist: "m/min", hsr: "m/min", spr: "m/min", acc: "per min" };
 

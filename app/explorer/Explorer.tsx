@@ -67,15 +67,15 @@ export default function Explorer() {
     };
     const h1 = best(1, "hsr"), d5 = best(5, "dist"), d3 = best(3, "dist"), h3 = best(3, "hsr");
     const highlights: Highlight[] = [];
-    if (d5) highlights.push({ start: d5.at, len: 300, label: "Hardest 5 min (distance)", color: "#59636e" });
-    if (h1) highlights.push({ start: h1.at, len: 60, label: "Hardest 1 min (high-speed)", color: "#c2410c" });
+    if (d5) highlights.push({ start: d5.at, len: 300, label: "Hardest 5 min (distance)", color: "#59636e" });
+    if (h1) highlights.push({ start: h1.at, len: 60, label: "Hardest 1 min (high-speed)", color: "#c2410c" });
     return { segs, total, h1, d5, d3, h3, highlights };
   }, [player]);
 
   const g = player && norms.groups[player.group];
   const sendToCheck = () => {
     if (!player || !mi) return;
-    sessionStorage.setItem("peakready.pick", JSON.stringify({ key: `${mi.id}:${player.id}`, label: `${player.name} (${player.group}, ${player.team}) · ${Math.round(player.minutes)} min · ${mi.home} v ${mi.away}`, matchId: mi.id, playerId: player.id, group: player.group }));
+    sessionStorage.setItem("peakready.pick", JSON.stringify({ key: `${mi.id}:${player.id}`, label: `${player.name} (${player.group}, ${player.team}) · ${Math.round(player.minutes)} min · ${mi.home} v ${mi.away}`, matchId: mi.id, playerId: player.id, group: player.group }));
     router.push("/check");
   };
 
@@ -94,7 +94,7 @@ export default function Explorer() {
         <div>
           <label htmlFor="p" className="text-[15px] font-semibold">Player</label>
           <select id="p" value={playerId ?? ""} onChange={(e) => setPlayerId(Number(e.target.value))} className="field mt-1 w-full">
-            {match?.players.filter((p) => p.group !== "Other").sort((a, b) => a.team.localeCompare(b.team) || b.minutes - a.minutes).map((p) => <option key={p.id} value={p.id}>{p.team} · {p.name} ({p.acr}, {Math.round(p.minutes)} min)</option>)}
+            {match?.players.filter((p) => p.group !== "Other").sort((a, b) => a.team.localeCompare(b.team) || b.minutes - a.minutes).map((p) => <option key={p.id} value={p.id}>{p.team} · {p.name} ({p.acr}, {Math.round(p.minutes)} min)</option>)}
           </select>
         </div>
       </div>
@@ -110,9 +110,9 @@ export default function Explorer() {
           </section>
           <dl className="card grid grid-cols-2 lg:grid-cols-4">
             {[
-              ["Distance", `${(summary as unknown as { dist: number }).dist.toLocaleString()} m`, `${Math.round(player.minutes)} minute${Math.round(player.minutes) === 1 ? "" : "s"} played`],
-              ["High-speed running", `${(summary as unknown as { hsr: number }).hsr} m`, `sprinting ${(summary as unknown as { spr: number }).spr} m`],
-              ["Top speed", `${(summary as unknown as { top: number }).top} km/h`, "1-second mean, broadcast tracking"],
+              ["Distance", `${(summary as unknown as { dist: number }).dist.toLocaleString()} m`, `${Math.round(player.minutes)} minute${Math.round(player.minutes) === 1 ? "" : "s"} played`],
+              ["High-speed running", `${(summary as unknown as { hsr: number }).hsr} m`, `sprinting ${(summary as unknown as { spr: number }).spr} m`],
+              ["Top speed", `${(summary as unknown as { top: number }).top} km/h`, "1-second mean, broadcast tracking"],
               ["On camera", `${Math.round(summary.det * 100)}%`, "of frames; the rest are extrapolated"],
             ].map(([a, b, c], i) => <div key={a} className={`border-ink/15 p-4 ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}><dt className="text-[15px] text-muted">{a}</dt><dd className="text-2xl font-bold tabular">{b}</dd><dd className="text-[14px] text-muted">{c}</dd></div>)}
           </dl>
