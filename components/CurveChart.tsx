@@ -82,7 +82,7 @@ export function CurveChart({ windows, band, session, unit, title, sessionLabel =
         <div className="chart-tip" style={{ left: `${(x(windows[hover]) / W) * 100}%`, top: `${(T / H) * 100 + 4}%`, transform: `translate(${tipShift(x(windows[hover]) / W)}, 0)` }}>
           <strong>{windows[hover]}-minute peak</strong><br />
           Worst case {band[hover].p90.toFixed(1)} · typical {band[hover].p50.toFixed(1)} {unit}<br />
-          Middle half of players {band[hover].p25.toFixed(1)}–{band[hover].p75.toFixed(1)}
+          Middle half of matches {band[hover].p25.toFixed(1)}–{band[hover].p75.toFixed(1)}
           {session && <><br />{sessionLabel}: {session[hover] === null ? "not enough data" : `${windows[hover] >= lowerFrom ? "at least " : ""}${(session[hover] as number).toFixed(1)} ${unit}`}</>}
         </div>
       )}
