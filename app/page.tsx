@@ -30,7 +30,7 @@ export default function Home() {
         </div>
         <div className="card min-w-0 p-4 sm:p-5">
           <h2 className="text-xl font-semibold">Full backs: high-speed running in their hardest window</h2>
-          <p className="text-[15px] text-muted">Peak metres per minute above 19.8 km/h, by window length. {fb.n} full-back matches with 60+ tracked minutes.</p>
+          <p className="text-[15px] text-muted">Peak metres per minute above 19.8 km/h, by window length. {fb.n} full-back player-matches with 60+ tracked minutes.</p>
           <CurveChart windows={norms.windows} band={norms.windows.map((w) => fb.metrics.hsr[String(w)])} unit="m/min" title="Full back high-speed running peak by window length" height={290} />
           <p className="mt-1 text-[15px]">Their match average is about <strong className="text-ink">{fbAvgHsr.toFixed(1)} m/min</strong>. The hardest minute is about {Math.round(fb.metrics.hsr["1"].p50 / fbAvgHsr)} times that.</p>
         </div>
@@ -75,7 +75,7 @@ export default function Home() {
           <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Worst-case targets table">
             <table className="w-full text-left tabular">
               <caption className="sr-only">Worst-case 3-minute peak rates by position</caption>
-              <thead><tr className="border-b-2 border-ink text-[15px]"><th className="py-2 pr-4 font-semibold">Position</th><th className="pr-4 font-semibold">Distance</th><th className="pr-4 font-semibold">High-speed<span className="hidden font-normal sm:inline"> (&gt;19.8 km/h)</span></th><th className="pr-4 font-semibold">Sprint<span className="hidden font-normal sm:inline"> (&gt;25.2 km/h)</span></th><th className="font-semibold">Matches</th></tr></thead>
+              <thead><tr className="border-b-2 border-ink text-[15px]"><th className="py-2 pr-4 font-semibold">Position</th><th className="pr-4 font-semibold">Distance</th><th className="pr-4 font-semibold">High-speed<span className="hidden font-normal sm:inline"> (&gt;19.8 km/h)</span></th><th className="pr-4 font-semibold">Sprint<span className="hidden font-normal sm:inline"> (&gt;25.2 km/h)</span></th><th className="font-semibold">Player-matches</th></tr></thead>
               <tbody>
                 {GROUPS.map((g) => {
                   const m = norms.groups[g].metrics;
