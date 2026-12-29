@@ -75,6 +75,16 @@ describe("CSV upload", () => {
     const s = parseCsv(rows.join("\n"));
     expect(s.unit).toBe("km/h"); expect(s.v[10]).toBeCloseTo(5); expect(s.v[100]).toBeCloseTo(7.5);
   });
+  it("reads a time column in milliseconds, named or not", () => {
+    const named = ["time_ms,speed_ms"]; for (let i = 0; i < 1200; i++) named.push(`${i * 100},${i >= 600 && i < 900 ? 6 : 3}`);
+    const a = parseCsv(named.join("\n"));
+    expect(a.hz).toBeCloseTo(10); expect(a.v.length).toBe(120); expect(a.v[70]).toBeCloseTo(6); expect(a.warnings.join(" ")).not.toMatch(/milliseconds/);
+    const plain = ["timestamp,speed"]; for (let i = 0; i < 1200; i++) plain.push(`${1764583200000 + i * 100},${i >= 600 && i < 900 ? 6 : 3}`);
+    const b = parseCsv(plain.join("\n"));
+    expect(b.hz).toBeCloseTo(10); expect(b.v.length).toBe(120); expect(b.v[70]).toBeCloseTo(6); expect(b.warnings.join(" ")).toMatch(/read as milliseconds \(10 samples a second\)/);
+    const secs = ["time,speed"]; for (let i = 0; i < 200; i++) secs.push(`${i},3`);
+    expect(parseCsv(secs.join("\n")).warnings.join(" ")).not.toMatch(/milliseconds/);
+  });
   it("derives speed from x/y", () => {
     const rows = ["t,x,y"]; for (let i = 0; i <= 100; i++) rows.push(`${i},${i * 3},${i * 4}`);
     const s = parseCsv(rows.join("\n"));

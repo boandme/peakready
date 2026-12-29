@@ -106,9 +106,17 @@ export function parseCsv(text: string): ParsedSession {
   }
   if (rows.length < 2) throw new Error("Couldn't read any numeric rows.");
   rows.sort((a, b) => a.t - b.t);
+  const gaps = () => rows.slice(1).map((r, i) => r.t - rows[i].t).filter((d) => d > 0).sort((a, b) => a - b);
+  let dt = gaps()[Math.floor(gaps().length / 2)] ?? 1;
+  // a time column in milliseconds ("time_ms", or plain numbers 10 to 1000 apart, which no tracking system samples in seconds)
+  const msNamed = /(?:^|[_\s(])ms\)?$|millis/.test(head[ti]);
+  const msGuessed = !msNamed && /^\d+(\.\d+)?$/.test((lines[1].split(sep)[ti] ?? "").trim().replace(/^"|"$/g, "")) && dt >= 10 && dt <= 1000;
+  if (msNamed || msGuessed) {
+    for (const r of rows) r.t /= 1000;
+    dt /= 1000;
+    if (msGuessed) warnings.push(`The time column steps by ${Math.round(dt * 1000)} at a time, so it was read as milliseconds (${Math.round(1 / dt)} samples a second). If that's wrong, give the time in seconds.`);
+  }
   const t0 = rows[0].t;
-  const dts = rows.slice(1).map((r, i) => r.t - rows[i].t).filter((d) => d > 0).sort((a, b) => a - b);
-  const dt = dts[Math.floor(dts.length / 2)] ?? 1;
   const hz = 1 / dt;
   let unit: ParsedSession["unit"] = "xy";
   let speeds: { t: number; s: number }[];
