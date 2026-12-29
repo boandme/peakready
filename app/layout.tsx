@@ -9,9 +9,15 @@ import "@fontsource/barlow-semi-condensed/600.css";
 import "@fontsource/barlow-semi-condensed/700.css";
 import "./globals.css";
 
+const TITLE = "PeakReady: return-to-play targets from the hardest minutes of real matches";
+const DESCRIPTION = "Position-specific worst-case running demands from open broadcast tracking of 20 A-League matches, and a readiness check for rehab and training sessions.";
+// absolute links for link previews (chat apps and email show the title, the description and a picture of the landing page)
 export const metadata: Metadata = {
-  title: "PeakReady: return-to-play targets from the hardest minutes of real matches",
-  description: "Position-specific worst-case running demands from open broadcast tracking of 20 A-League matches, and a readiness check for rehab and training sessions.",
+  metadataBase: new URL("https://boandme.github.io/peakready/"),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "./", images: [{ url: "og.png", width: 1200, height: 630, alt: "The PeakReady home page" }] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["og.png"] },
 };
 export const viewport: Viewport = { themeColor: "#111827", width: "device-width", initialScale: 1 };
 
