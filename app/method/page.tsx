@@ -58,9 +58,12 @@ export default function Method() {
       <p className="mt-2 text-[15px] text-muted">Late-match output also reflects game state and tactics, not only fatigue. For return to play it means the worst-case targets should be met again late in a long session, not only when fresh.</p>
 
       <h2 className="mt-10 text-2xl font-bold">Reproduce</h2>
-      <pre tabIndex={0} aria-label="Commands to rebuild the data" className="mt-2 overflow-x-auto bg-ink p-4 text-[15px] text-white">{`# for each match id in SkillCorner/opendata data/matches
-python3 scripts/process_tracking.py <id>_tracking_extrapolated.jsonl <id>_match.json m<id>.json
-python3 scripts/analyze.py <folder with m*.json> aus1league_physicalaggregates_20242025.csv`}</pre>
+      {/* wrapped lines get a hanging indent, so a continuation never reads as its own command */}
+      <pre tabIndex={0} aria-label="Commands to rebuild the data" className="mt-2 overflow-x-auto whitespace-pre-wrap break-words bg-ink p-4 text-[15px] text-white">{[
+        "# for each match id in SkillCorner/opendata data/matches",
+        "python3 scripts/process_tracking.py <id>_tracking_extrapolated.jsonl <id>_match.json m<id>.json",
+        "python3 scripts/analyze.py <folder with m*.json> aus1league_physicalaggregates_20242025.csv",
+      ].map((l) => <span key={l} className="block" style={{ paddingLeft: "2ch", textIndent: "-2ch" }}>{l}</span>)}</pre>
 
       <h2 className="mt-10 text-2xl font-bold">References</h2>
       <ol className="mt-2 list-decimal space-y-2 pl-5 text-[15px]">
