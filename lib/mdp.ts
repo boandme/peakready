@@ -81,17 +81,25 @@ function parseTime(s: string): number {
  * Returns 1 Hz mean speeds with -1 for seconds without data.
  */
 export function parseCsv(text: string): ParsedSession {
-  const lines = text.replace(/\r/g, "").split("\n").filter((l) => l.trim());
+  const all = text.replace(/\r/g, "").split("\n").filter((l) => l.trim());
+  // the header row: some exports put a few lines about the athlete and the device above it
+  const columns = (line: string) => {
+    const sep = (line.match(/;/g)?.length ?? 0) > (line.match(/,/g)?.length ?? 0) ? ";" : line.includes("\t") ? "\t" : ",";
+    const head = line.split(sep).map((h) => h.trim().toLowerCase().replace(/^\uFEFF/, "").replace(/^"|"$/g, ""));
+    const find = (re: RegExp) => head.findIndex((h) => re.test(h));
+    // a whole-name match first, so "total_distance" or "team" is never taken for the time ("t")
+    let ti = find(/^(?:t|time|timestamp|seconds|secs?|elapsed|time_s|t_s|time \(s\)|time\(s\))$/);
+    if (ti < 0) ti = find(/\btime\b|^time|timestamp|elapsed|^seconds?\b/);
+    const si = find(/speed|velocity|vel\b/);
+    const xi = head.findIndex((h) => h === "x" || h === "x_m" || h === "pos_x");
+    const yi = head.findIndex((h) => h === "y" || h === "y_m" || h === "pos_y");
+    return { sep, head, ti, si, xi, yi, ok: ti >= 0 && (si >= 0 || (xi >= 0 && yi >= 0)) };
+  };
+  let start = 0;
+  for (let i = 0; i < Math.min(20, all.length); i++) if (columns(all[i]).ok) { start = i; break; }
+  const lines = all.slice(start);
   if (lines.length < 3) throw new Error("The file needs a header row and at least two rows of data.");
-  const sep = (lines[0].match(/;/g)?.length ?? 0) > (lines[0].match(/,/g)?.length ?? 0) ? ";" : lines[0].includes("\t") ? "\t" : ",";
-  const head = lines[0].split(sep).map((h) => h.trim().toLowerCase().replace(/^"|"$/g, ""));
-  const find = (re: RegExp) => head.findIndex((h) => re.test(h));
-  // a whole-name match first, so "total_distance" or "team" is never taken for the time ("t")
-  let ti = find(/^(?:t|time|timestamp|seconds|secs?|elapsed|time_s|t_s|time \(s\)|time\(s\))$/);
-  if (ti < 0) ti = find(/\btime\b|^time|timestamp|elapsed|^seconds?\b/);
-  const si = find(/speed|velocity|vel\b/);
-  const xi = head.findIndex((h) => h === "x" || h === "x_m" || h === "pos_x");
-  const yi = head.findIndex((h) => h === "y" || h === "y_m" || h === "pos_y");
+  const { sep, head, ti, si, xi, yi } = columns(lines[0]);
   if (ti < 0) throw new Error("No time column found. Name it time, t, seconds or timestamp.");
   if (si < 0 && (xi < 0 || yi < 0)) throw new Error("No speed column (speed, velocity) and no x and y columns found.");
   const warnings: string[] = [];

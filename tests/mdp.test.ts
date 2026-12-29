@@ -85,6 +85,12 @@ describe("CSV upload", () => {
     const secs = ["time,speed"]; for (let i = 0; i < 200; i++) secs.push(`${i},3`);
     expect(parseCsv(secs.join("\n")).warnings.join(" ")).not.toMatch(/milliseconds/);
   });
+  it("finds the header below lines about the athlete and device", () => {
+    const rows = ["# Session export", "Athlete: A. Player", "Device: 10 Hz GPS", "time,speed_ms"]; for (let i = 0; i < 1200; i++) rows.push(`${(i / 10).toFixed(1)},${i >= 600 && i < 900 ? 6 : 3}`);
+    const s = parseCsv(rows.join("\n"));
+    expect(s.unit).toBe("m/s"); expect(s.v.length).toBe(120); expect(s.v[70]).toBeCloseTo(6);
+    expect(() => parseCsv("Athlete: A\nfoo,bar\n1,2\n3,4")).toThrow(/No time column/);
+  });
   it("derives speed from x/y", () => {
     const rows = ["t,x,y"]; for (let i = 0; i <= 100; i++) rows.push(`${i},${i * 3},${i * 4}`);
     const s = parseCsv(rows.join("\n"));
