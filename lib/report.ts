@@ -48,8 +48,8 @@ export function buildReport(v: number[], g: GroupNorms, group: string): Report {
   }
   else {
     const g0 = [...gaps].sort((a, b) => a.pct - b.pct)[0];
-    headline = `Biggest gap: the ${g0.window}-minute peak of ${NAME[g0.metric]} was ${g0.value.toFixed(1)} m/min, ${g0.pct}% of the ${group.toLowerCase()} worst case (${g0.p90.toFixed(1)}).`;
-    next = `What to work on: a ${g0.window}-minute block of ${NAME[g0.metric]} at about ${g0.p90.toFixed(1)} m/min (this session: ${g0.value.toFixed(1)}), then check again before full-match minutes.`;
+    headline = `Biggest gap: the ${g0.window}-minute peak of ${NAME[g0.metric]} was ${g0.value.toFixed(1)} m/min, ${g0.pct}% of the ${group.toLowerCase()} worst case (${g0.p90.toFixed(1)}).`;
+    next = `What to work on: a ${g0.window}-minute block of ${NAME[g0.metric]} at about ${g0.p90.toFixed(1)} m/min (this session: ${g0.value.toFixed(1)}), then check again before full-match minutes.`;
   }
   return { minutes: t.minutes, curve: c, rows, totals: t, counts, gaps, fit: powerLaw(WINDOWS, c.dist), headline, next, notes, lowerFrom: cut };
 }

@@ -23,11 +23,11 @@ export default function Method() {
 
       <h2 className="mt-8 text-2xl font-bold">Pipeline</h2>
       <ol className="mt-2 list-decimal space-y-2 pl-5">
-        <li><strong>Speed.</strong> Positions are smoothed with a centred 0.5-second moving average inside each continuous run of frames, differentiated, smoothed again over 0.5 s and capped at 11 m/s. Each second keeps its mean speed and how many of its 10 frames were on camera.</li>
-        <li><strong>Thresholds.</strong> High-speed running above 19.8 km/h (5.5 m/s), sprinting above 25.2 km/h (7.0 m/s), accelerations above 3 m/s² held for at least 0.5 s.</li>
+        <li><strong>Speed.</strong> Positions are smoothed with a centred 0.5-second moving average inside each continuous run of frames, differentiated, smoothed again over 0.5 s and capped at 11 m/s. Each second keeps its mean speed and how many of its 10 frames were on camera.</li>
+        <li><strong>Thresholds.</strong> High-speed running above 19.8 km/h (5.5 m/s), sprinting above 25.2 km/h (7.0 m/s), accelerations above 3 m/s² held for at least 0.5 s.</li>
         <li><strong>Most demanding passages.</strong> For windows of 1, 2, 3, 4, 5, 6, 8 and 10 minutes, a window slides second by second through each half and the highest rate is kept. Broadcasts cut away for replays and close-ups, so a window counts only if at least 75% of its seconds were tracked, and its rate is taken over the tracked seconds.</li>
         <li><strong>Norms.</strong> For each position group and window: 10th, 25th, 50th, 75th and 90th percentiles across player-matches. &quot;Worst case&quot; is the 90th percentile. Per-match power-law fits (peak = a·t<sup>b</sup>, Delaney et al. 2018) summarise the curve.</li>
-        <li><strong>Readiness check.</strong> An uploaded session is resampled to 1-second mean speeds and run through the same peak-window code (TypeScript, tested against the Python output to 0.1 m/min).</li>
+        <li><strong>Readiness check.</strong> An uploaded session is resampled to 1-second mean speeds and run through the same peak-window code (TypeScript, tested against the Python output to 0.1 m/min).</li>
       </ol>
 
       <h2 className="mt-10 text-2xl font-bold">Validation</h2>

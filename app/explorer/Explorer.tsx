@@ -120,9 +120,9 @@ export default function Explorer() {
             <section className="card p-4 text-[15px]">
               <h2 className="text-lg font-semibold">Hardest windows against {player.group.toLowerCase()} norms</h2>
               <ul className="mt-2 space-y-1 tabular">
-                {view.d3 && <li>3-minute distance peak: <strong>{view.d3.value.toFixed(1)} m/min</strong>, {pctRank(view.d3.value, g.metrics.dist["3"])} (worst case {g.metrics.dist["3"].p90.toFixed(1)}).</li>}
-                {view.h3 && <li>3-minute high-speed peak: <strong>{view.h3.value.toFixed(1)} m/min</strong>, {pctRank(view.h3.value, g.metrics.hsr["3"])} (worst case {g.metrics.hsr["3"].p90.toFixed(1)}).</li>}
-                {view.h1 && <li>1-minute high-speed peak: <strong>{view.h1.value.toFixed(1)} m/min</strong>, {pctRank(view.h1.value, g.metrics.hsr["1"])} (worst case {g.metrics.hsr["1"].p90.toFixed(1)}).</li>}
+                {view.d3 && <li>3-minute distance peak: <strong>{view.d3.value.toFixed(1)} m/min</strong>, {pctRank(view.d3.value, g.metrics.dist["3"])} (worst case {g.metrics.dist["3"].p90.toFixed(1)}).</li>}
+                {view.h3 && <li>3-minute high-speed peak: <strong>{view.h3.value.toFixed(1)} m/min</strong>, {pctRank(view.h3.value, g.metrics.hsr["3"])} (worst case {g.metrics.hsr["3"].p90.toFixed(1)}).</li>}
+                {view.h1 && <li>1-minute high-speed peak: <strong>{view.h1.value.toFixed(1)} m/min</strong>, {pctRank(view.h1.value, g.metrics.hsr["1"])} (worst case {g.metrics.hsr["1"].p90.toFixed(1)}).</li>}
               </ul>
               <p className="mt-2 text-[15px] text-muted">Percentiles rank this match&apos;s hardest window among {player.group.toLowerCase()} player-matches with 60+ tracked minutes. Worst case is the 90th percentile: only 1 in 10 of those matches asked more.</p>
               {(summary as unknown as { tracked: number }).tracked < 60 && <p className="mt-2 text-[15px] text-muted">Under 60 tracked minutes, so this match is not part of the norms.</p>}

@@ -121,9 +121,9 @@ describe("report", () => {
   it("names the biggest gap in plain words", () => {
     const v = Array(1500).fill(3); // steady jog, no high-speed running
     const r = buildReport(v, g, "Midfield");
-    expect(r.headline).toMatch(/^Biggest gap: the \d+-minute peak of (high-speed running|sprinting) was 0\.0 m\/min, 0% of the midfield worst case/);
+    expect(r.headline).toMatch(/^Biggest gap: the \d+-minute peak of (high-speed running|sprinting) was 0\.0\u00a0m\/min, 0% of the midfield worst case/);
     expect(r.counts.below).toBeGreaterThan(0);
-    expect(r.next).toMatch(/^What to work on: a \d+-minute block of (high-speed running|sprinting) at about \d+\.\d m\/min \(this session: 0\.0\)/);
+    expect(r.next).toMatch(/^What to work on: a \d+-minute block of (high-speed running|sprinting) at about \d+\.\d\u00a0m\/min \(this session: 0\.0\)/);
   });
   it("says when untracked seconds cut a longer window short", () => {
     // 3 minutes of sprinting at 8 m/s, then 2 untracked minutes, then 20 minutes of walking: the best 4 minutes are
