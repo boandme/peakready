@@ -153,7 +153,8 @@ export function parseCsv(text: string): ParsedSession {
 export type Pcts = { p10: number; p25: number; p50: number; p75: number; p90: number };
 export type GroupNorms = { n: number; players: number; metrics: Record<Metric, Record<string, Pcts>>; per90: Record<Metric, Pcts>; powerlaw: { a: number; b: number } };
 export type Norms = { windows: number[]; thresholds: { hsr_kmh: number; spr_kmh: number }; minMinutes: number; groups: Record<string, GroupNorms> };
-export type Status = "worst-case" | "typical" | "below" | "n/a";
+/** "gap": the session value is only a lower bound (tracking gaps) and below worst case, so its level is not known. */
+export type Status = "worst-case" | "typical" | "below" | "gap" | "n/a";
 export type Row = { metric: "dist" | "hsr" | "spr"; window: number; value: number | null; p50: number; p90: number; status: Status; ofP90: number | null };
 
 export function compare(c: Curve, g: GroupNorms, windows = WINDOWS): Row[] {

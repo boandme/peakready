@@ -17,6 +17,7 @@ const STATUS: Record<Row["status"], { short: string; tiny: string; cls: string; 
   "worst-case": { short: "Worst case reached", tiny: "Worst case", cls: "text-good", fill: 1 },
   typical: { short: "Typical, not worst case", tiny: "Typical", cls: "text-warn", fill: 0.5 },
   below: { short: "Below typical", tiny: "Below", cls: "text-bad", fill: 0 },
+  gap: { short: "Not known: tracking gap", tiny: "Not known", cls: "text-muted", fill: -1 },
   "n/a": { short: "Session too short", tiny: "Too short", cls: "text-muted", fill: -1 },
 };
 
@@ -174,6 +175,7 @@ export default function Check() {
               <li className={`flex items-center gap-2 ${STATUS["worst-case"].cls}`}><Mark fill={1} cls="" /><span><strong className="fig">{rep.counts.worst}</strong> reached worst case</span></li>
               <li className={`flex items-center gap-2 ${STATUS.typical.cls}`}><Mark fill={0.5} cls="" /><span><strong className="fig">{rep.counts.typical}</strong> typical, not worst case</span></li>
               <li className={`flex items-center gap-2 ${STATUS.below.cls}`}><Mark fill={0} cls="" /><span><strong className="fig">{rep.counts.below}</strong> below typical</span></li>
+              {rep.counts.gap > 0 && <li className="flex items-center gap-2 text-muted"><Mark fill={-1} cls="" /><span><strong className="fig">{rep.counts.gap}</strong> not known (tracking gaps)</span></li>}
               {rep.counts.na > 0 && <li className="flex items-center gap-2 text-muted"><Mark fill={-1} cls="" /><span><strong className="fig">{rep.counts.na}</strong> too long for this session</span></li>}
             </ul>}
             <p className="mt-3 text-[15px] text-muted tabular">Session: {rep.minutes.toFixed(1)} tracked minutes · {Math.round(rep.totals.dist).toLocaleString("en-US")} m total · {Math.round(rep.totals.hsr).toLocaleString("en-US")} m above 19.8 km/h · {Math.round(rep.totals.spr).toLocaleString("en-US")} m above 25.2 km/h · top speed {rep.totals.topKmh.toFixed(1)} km/h (1-second mean).
@@ -211,7 +213,7 @@ export default function Check() {
                     ))}
                   </tbody>
                 </table>
-                {rep.lowerFrom[m] !== undefined && <p className="mt-1 text-[14px] text-muted">≥ from {rep.lowerFrom[m]} minutes: a lower bound, because of tracking gaps (see the note above). The player may have done more.</p>}
+                {rep.lowerFrom[m] !== undefined && <p className="mt-1 text-[14px] text-muted">≥ from {rep.lowerFrom[m]} minutes: a lower bound, because of tracking gaps (see the note above). The player may have done more, so below worst case the status is not known.</p>}
                 </div>
               </section>
             ))}

@@ -2,7 +2,7 @@ import { compare, COVER, curve, pctOfWorst, totals, powerLaw, WINDOWS, type Grou
 
 export type Report = {
   minutes: number; curve: ReturnType<typeof curve>; rows: Row[]; totals: ReturnType<typeof totals>;
-  counts: { worst: number; typical: number; below: number; na: number };
+  counts: { worst: number; typical: number; below: number; gap: number; na: number };
   gaps: { metric: "dist" | "hsr" | "spr"; window: number; value: number; p90: number; pct: number }[];
   fit: { a: number; b: number; r2: number } | null; headline: string; next: string | null; notes: string[];
   /** per metric, the first window whose session value is only a lower bound (tracking gaps) */
@@ -15,8 +15,6 @@ export function buildReport(v: number[], g: GroupNorms, group: string): Report {
   const c = curve(v);
   const rows = compare(c, g);
   const t = totals(v);
-  const counts = { worst: 0, typical: 0, below: 0, na: 0 };
-  for (const r of rows) counts[r.status === "worst-case" ? "worst" : r.status === "typical" ? "typical" : r.status === "below" ? "below" : "na"]++;
   const notes: string[] = [];
   const cut: Partial<Record<"dist" | "hsr" | "spr", number>> = {}; // windows from here on are lower bounds
   for (const m of ["dist", "hsr", "spr"] as const) {
@@ -29,6 +27,10 @@ export function buildReport(v: number[], g: GroupNorms, group: string): Report {
     const before = Math.round((c[m][i - 1] as number) * WINDOWS[i - 1]), after = Math.round((c[m][i] as number) * WINDOWS[i]);
     notes.push(`${NAME[m][0].toUpperCase()}${NAME[m].slice(1)} drops from ${before} m in the best ${WINDOWS[i - 1]} minutes to ${after} m in the best ${WINDOWS[i]}. A window counts only where at least ${Math.round(COVER * 100)}% of it was tracked, and the busiest stretch sits next to untracked seconds or the end of the data, so ${NAME[m]} from ${WINDOWS[i]} minutes on is a lower bound, left out of the biggest gap: the player may have done more.`);
   }
+  // A lower bound that reaches worst case has reached it; below that, the true value could be higher, so its level is not known.
+  for (const r of rows) if (r.value !== null && r.window >= (cut[r.metric] ?? Infinity) && r.status !== "worst-case") r.status = "gap";
+  const counts = { worst: 0, typical: 0, below: 0, gap: 0, na: 0 };
+  for (const r of rows) counts[r.status === "worst-case" ? "worst" : r.status === "typical" ? "typical" : r.status === "below" ? "below" : r.status === "gap" ? "gap" : "na"]++;
   const gaps = (["dist", "hsr", "spr"] as const).map((m) => {
     const rs = rows.filter((r) => r.metric === m && r.value !== null && r.window < (cut[m] ?? Infinity));
     if (!rs.length) return null;

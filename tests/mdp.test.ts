@@ -135,6 +135,11 @@ describe("report", () => {
     expect(n).toMatch(/lower bound, left out of the biggest gap/);
     expect(r.gaps.find((x) => x.metric === "spr")!.window).toBeLessThan(5);
     expect(r.lowerFrom.spr).toBe(5);
+    // a lower bound below worst case is not known, not "below typical"
+    const cutRows = r.rows.filter((x) => x.metric === "spr" && x.window >= 5 && x.value !== null);
+    expect(cutRows.length).toBeGreaterThan(0);
+    for (const x of cutRows) expect(x.status).toBe(x.value! >= x.p90 ? "worst-case" : "gap");
+    expect(r.counts.gap).toBe(r.rows.filter((x) => x.value !== null && x.window >= (r.lowerFrom[x.metric] ?? Infinity) && x.value < x.p90).length);
   });
   it("adds no tracking note when every second is tracked", () => {
     const v = [...Array(240).fill(8), ...Array(1260).fill(1.5)];
