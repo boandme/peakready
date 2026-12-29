@@ -14,7 +14,7 @@ const GROUPS = ["Central Defender", "Full Back", "Midfield", "Wide Attacker", "C
 const SHORT: Record<Metric, string> = { dist: "Total distance", hsr: "High-speed running", spr: "Sprinting", acc: "Accelerations" };
 const UNIT: Record<Metric, string> = { dist: "m", hsr: "m", spr: "m", acc: "efforts" };
 const round = (m: Metric, v: number) => (m === "acc" ? Math.round(v * 10) / 10 : m === "dist" ? Math.round(v / 5) * 5 : Math.round(v));
-const show = (m: Metric, v: number) => `${round(m, v).toLocaleString("en-US")}${m === "acc" ? "" : " m"}`;
+const show = (m: Metric, v: number) => `${round(m, v).toLocaleString("en-US", m === "acc" ? { minimumFractionDigits: 1 } : undefined)}${m === "acc" ? "" : " m"}`;
 
 /** Each metric on its own scale, as a share of its worst-case target: the bar is the 90% interval, the band one session's noise. */
 function IntervalChart({ rows }: { rows: { m: Metric; t: Target; cv: number | null }[] }) {
