@@ -125,8 +125,8 @@ export default function Check() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-4xl font-bold">Readiness check</h1>
-      <p className="mt-2 max-w-3xl text-muted">Compare a rehab, conditioning or training session with what a match asks of that position in its hardest windows. Upload your own GPS export, or try a real substitute appearance from the data.</p>
+      <h1 className="text-4xl font-bold print:text-2xl">Readiness check</h1>
+      <p className="mt-2 max-w-3xl text-muted print:hidden">Compare a rehab, conditioning or training session with what a match asks of that position in its hardest windows. Upload your own GPS export, or try a real substitute appearance from the data.</p>
 
       <section className="card mt-6 grid gap-5 p-5 lg:grid-cols-[0.7fr_2fr_auto] lg:items-end print:hidden">
         <div>
@@ -188,7 +188,7 @@ export default function Check() {
               <summary className="cursor-pointer font-semibold text-ink">How to read this</summary>
               <p className="mt-1">For each window length, PeakReady finds the hardest stretch of the session and divides the metres covered by the minutes, giving metres per minute (m/min). It does the same for every match in the data. <strong>Typical peak</strong> is what the median player-match reached in its hardest window of that length; <strong>worst case</strong> is what the hardest 10% of matches reached. A returning player who has met worst case in training has already done the most intense running a match is likely to ask of them.</p>
             </details>
-            {[...res.meta.warnings, ...rep.notes].map((w) => <p key={w} className="mt-2 border-2 border-warn bg-warn-soft px-3 py-2 text-[15px] text-warn">{w}</p>)}
+            {[...res.meta.warnings, ...rep.notes].map((w) => <p key={w} className="mt-2 border-2 border-warn bg-warn-soft px-3 py-2 text-[15px] text-warn print:mt-1 print:px-2 print:py-1 print:text-[12px]">{w}</p>)}
           </section>
 
           {judged && <div className="grid gap-5">
