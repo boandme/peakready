@@ -30,7 +30,7 @@ export default function Home() {
         </div>
         <div className="card min-w-0 p-4 sm:p-5">
           <h2 className="text-xl font-semibold">Full backs: high-speed running in their hardest window</h2>
-          <p className="text-[15px] text-muted">Peak metres per minute above 19.8 km/h, by window length. {fb.n} full-back player-matches with 60+ tracked minutes.</p>
+          <p className="text-[15px] text-muted">Peak metres per minute above 19.8 km/h, by window length. {fb.n} full-back <span className="whitespace-nowrap">player-matches</span> with 60+ tracked minutes.</p>
           <CurveChart windows={norms.windows} band={norms.windows.map((w) => fb.metrics.hsr[String(w)])} unit="m/min" title="Full back high-speed running peak by window length" height={290} />
           <p className="mt-1 text-[15px]">Their match average is about <strong className="text-ink">{fbAvgHsr.toFixed(1)} m/min</strong>. The hardest minute is about {Math.round(fb.metrics.hsr["1"].p50 / fbAvgHsr)} times that.</p>
         </div>

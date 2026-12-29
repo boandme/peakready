@@ -167,7 +167,7 @@ export default function Check() {
         <div className="mt-6 space-y-5" aria-live="polite">
           <section className="card p-5">
             <p className="mb-2 hidden text-[13px] print:block">PeakReady readiness check, printed {new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}. Conditioning targets only; clearance to play is the medical team&apos;s decision.</p>
-            <h2 ref={resH} tabIndex={-1} className="scroll-mt-4 text-lg font-semibold text-muted focus:outline-none">{label} against {res.group.toLowerCase()} match peaks ({res.n} player-matches)</h2>
+            <h2 ref={resH} tabIndex={-1} className="scroll-mt-4 text-lg font-semibold text-muted focus:outline-none">{label} against {res.group.toLowerCase()} match peaks ({res.n} <span className="whitespace-nowrap">player-matches</span>)</h2>
             <p className="mt-1 text-3xl font-semibold" style={{ fontFamily: "var(--font-cond)" }}>{rep.headline}</p>
             {rep.next && <p className="mt-2 max-w-4xl text-lg">{rep.next}</p>}
             <p className="no-print mt-2 text-[16px]"><Link className="font-semibold underline" href={`/plan?group=${encodeURIComponent(group)}`}>Plan the next session for a {group.toLowerCase()}</Link>: what each drill length must hold, and how many sessions it takes to trust it.</p>
