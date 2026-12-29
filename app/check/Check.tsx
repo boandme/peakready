@@ -196,7 +196,7 @@ export default function Check() {
               <section key={m} className="card grid min-w-0 gap-4 p-4 lg:grid-cols-[1.7fr_1fr] lg:items-center">
                 <div className="min-w-0">
                 <h2 className="text-xl font-semibold">{METRIC_LABEL[m]}</h2>
-                <div className="print:hidden"><CurveChart windows={res.windows} band={res.windows.map((w) => res.metrics[m][String(w)])} session={rep.curve[m]} unit="m/min" title={`${METRIC_LABEL[m]}: session against ${res.group} match peaks`} height={250} /></div>
+                <div className="print:hidden"><CurveChart windows={res.windows} band={res.windows.map((w) => res.metrics[m][String(w)])} session={rep.curve[m]} lowerFrom={rep.lowerFrom[m]} unit="m/min" title={`${METRIC_LABEL[m]}: session against ${res.group} match peaks`} height={250} /></div>
                 </div>
                 <div className="min-w-0">
                 <table className="w-full text-left text-[15px] max-[359px]:text-[13px]">

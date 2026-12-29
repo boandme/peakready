@@ -29,7 +29,7 @@ await page.getByRole("button", { name: "Upload CSV" }).click();
 const opts = await page.locator("#ex").count();
 void opts;
 await page.getByRole("button", { name: "Real example" }).click();
-const full = await page.locator("#ex option").evaluateAll((os) => os.map((o) => [o.value, o.textContent]).filter(([, t]) => /· 9\d min|· 1\d\d min/.test(t)));
+const full = await page.locator("#ex option").evaluateAll((os) => os.map((o) => [o.value, o.textContent]).filter(([, t]) => /·\s9\d\smin|·\s1\d\d\smin/.test(t)));
 await page.selectOption("#ex", full[0][0]);
 await page.getByRole("button", { name: "Upload CSV" }).click();
 const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download a sample file" }).click()]);
