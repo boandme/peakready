@@ -22,8 +22,8 @@ function IntervalChart({ rows }: { rows: { m: Metric; t: Target; cv: number | nu
   const x = (p: number) => `${((Math.min(hi, Math.max(lo, p)) - lo) / (hi - lo)) * 100}%`;
   return (
     <div className="mt-3" role="img" aria-label={rows.map(({ m, t, cv }) => `${SHORT[m]}: target interval ${Math.round((t.lo / t.p90) * 100)} to ${Math.round((t.hi / t.p90) * 100)}% of the target${cv ? `, one session varies about ${cv}%` : ""}`).join(". ")}>
-      <div className="relative ml-[9.5rem] h-6 text-[13px] text-muted max-sm:ml-0" aria-hidden="true">
-        {[60, 80, 100, 120, 140].map((p) => <span key={p} className="fig absolute -translate-x-1/2" style={{ left: x(p) }}>{p}%</span>)}
+      <div className="relative ml-[9.75rem] h-6 text-[13px] text-muted max-sm:ml-0" aria-hidden="true">
+        {[60, 80, 100, 120, 140].map((p) => <span key={p} className={`fig absolute ${p === hi ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: x(p) }}>{p}%</span>)}
       </div>
       {rows.map(({ m, t, cv }) => (
         <div key={m} className="grid items-center gap-x-3 border-t border-line py-3 sm:grid-cols-[9rem_1fr]">
