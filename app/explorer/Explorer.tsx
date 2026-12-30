@@ -75,7 +75,7 @@ export default function Explorer() {
   const g = player && norms.groups[player.group];
   const sendToCheck = () => {
     if (!player || !mi) return;
-    sessionStorage.setItem("peakready.pick", JSON.stringify({ key: `${mi.id}:${player.id}`, label: `${player.name} (${player.group}, ${player.team}) · ${Math.round(player.minutes)} min · ${mi.home} v ${mi.away}`, matchId: mi.id, playerId: player.id, group: player.group }));
+    try { sessionStorage.setItem("peakready.pick", JSON.stringify({ key: `${mi.id}:${player.id}`, label: `${player.name} (${player.group}, ${player.team}) · ${Math.round(player.minutes)} min · ${mi.home} v ${mi.away}`, matchId: mi.id, playerId: player.id, group: player.group })); } catch { /* storage blocked: the check opens with its first example */ }
     router.push("/check");
   };
 

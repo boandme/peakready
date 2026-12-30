@@ -53,10 +53,12 @@ export default function Check() {
       const pick = [...subs.slice(0, 14), ...full.filter((_, i) => i % 9 === 0).slice(0, 10)];
       setExamples(pick);
       // a session handed over from the match explorer
-      const handed = sessionStorage.getItem("peakready.pick");
-      if (handed) {
-        sessionStorage.removeItem("peakready.pick");
-        const h = JSON.parse(handed) as Example;
+      let h: Example | null = null;
+      try {
+        const handed = sessionStorage.getItem("peakready.pick");
+        if (handed) { sessionStorage.removeItem("peakready.pick"); h = JSON.parse(handed) as Example; }
+      } catch { /* storage blocked or a broken value: open with the first example */ }
+      if (h) {
         if (!pick.some((e) => e.key === h.key)) setExamples([h, ...pick]);
         setExKey(h.key); setGroup(h.group); void run({ example: h });
       } else if (subs[0]) {
