@@ -276,3 +276,13 @@ describe("clock times with AM or PM", () => {
     expect(p.v.every((x) => x === 3)).toBe(true);
   });
 });
+
+describe("tab files with decimal commas", () => {
+  it("are read like semicolon files", () => {
+    const rows = ["time\tspeed_ms"];
+    for (let i = 0; i < 300; i++) rows.push(`${i},0\t3,5`);
+    const p = parseCsv(rows.join("\n"));
+    expect(p.v.length).toBe(300);
+    expect(p.v[10]).toBeCloseTo(3.5);
+  });
+});
