@@ -142,7 +142,9 @@ export function parseCsv(text: string): ParsedSession {
   let unit: ParsedSession["unit"] = "xy";
   let speeds: { t: number; s: number }[];
   if (si >= 0) {
-    const max = Math.max(...rows.map((r) => r.s!));
+    // a loop, not Math.max(...): a long 25 Hz file has more rows than a function call takes arguments
+    let max = -Infinity;
+    for (const r of rows) if (r.s! > max) max = r.s!;
     const said = /km/.test(head[si]) ? "km/h" : /m\/s|mps|\bms\b|_ms$|m_s\b|per second/.test(head[si]) ? "m/s" : null;
     // no unit in the header: nobody runs faster than 11 m/s, and no session's typical moving speed is above 4.5 m/s (16 km/h)
     const moving = rows.map((r) => r.s!).filter((s) => s > 0.5).sort((a, b) => a - b);

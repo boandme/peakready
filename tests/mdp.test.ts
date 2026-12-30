@@ -253,3 +253,16 @@ describe("upload: which column is time", () => {
   });
 });
 
+
+describe("long high-rate files", () => {
+  it("reads a 95-minute 25 Hz export (more rows than one function call takes)", () => {
+    const n = 25 * 60 * 95; const lines = ["time,speed_ms"];
+    for (let i = 0; i < n; i++) lines.push(`${(i / 25).toFixed(2)},${(i % 1000 === 0 ? 8 : 2).toFixed(2)}`);
+    const t0 = Date.now();
+    const p = parseCsv(lines.join("\n"));
+    expect(p.v.length).toBe(95 * 60);
+    expect(Math.round(p.hz)).toBe(25);
+    expect(p.unit).toBe("m/s");
+    expect(Date.now() - t0).toBeLessThan(5000);
+  });
+});
