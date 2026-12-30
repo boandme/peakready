@@ -75,6 +75,11 @@ describe("CSV upload", () => {
     const s = parseCsv(rows.join("\n"));
     expect(s.unit).toBe("km/h"); expect(s.v[10]).toBeCloseTo(5); expect(s.v[100]).toBeCloseTo(7.5);
   });
+  it("reads decimal commas in clock times and speeds of a semicolon file", () => {
+    const rows = ["Time;Speed (m/s)"]; for (let i = 0; i < 1200; i++) rows.push(`00:${String(Math.floor(i / 600)).padStart(2, "0")}:${String(Math.floor((i % 600) / 10)).padStart(2, "0")},${i % 10};${i >= 600 && i < 900 ? "6,5" : "3,0"}`);
+    const s = parseCsv(rows.join("\n"));
+    expect(s.hz).toBeCloseTo(10); expect(s.v.length).toBe(120); expect(s.v[0]).toBeCloseTo(3); expect(s.v[70]).toBeCloseTo(6.5);
+  });
   it("reads a time column in milliseconds, named or not", () => {
     const named = ["time_ms,speed_ms"]; for (let i = 0; i < 1200; i++) named.push(`${i * 100},${i >= 600 && i < 900 ? 6 : 3}`);
     const a = parseCsv(named.join("\n"));

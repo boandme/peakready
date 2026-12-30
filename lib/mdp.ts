@@ -105,8 +105,8 @@ export function parseCsv(text: string): ParsedSession {
   const warnings: string[] = [];
   const rows: { t: number; s?: number; x?: number; y?: number }[] = [];
   for (const line of lines.slice(1)) {
-    // semicolon files from European spreadsheets write decimals with a comma ("12,5")
-    const c = line.split(sep).map((x) => { const v = x.trim().replace(/^"|"$/g, ""); return sep === ";" && /^-?\d+,\d+$/.test(v) ? v.replace(",", ".") : v; });
+    // semicolon files from European spreadsheets write decimals with a comma ("12,5", and in clock times "00:12:34,5")
+    const c = line.split(sep).map((x) => { const v = x.trim().replace(/^"|"$/g, ""); return sep === ";" && /^(?:\d+:)*-?\d+,\d+$/.test(v) ? v.replace(",", ".") : v; });
     const t = parseTime(c[ti] ?? "");
     if (!Number.isFinite(t)) continue;
     if (si >= 0) { const s = Number(c[si]); if (Number.isFinite(s)) rows.push({ t, s }); }
