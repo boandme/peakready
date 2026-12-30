@@ -80,6 +80,15 @@ describe("CSV upload", () => {
     const s = parseCsv(rows.join("\n"));
     expect(s.hz).toBeCloseTo(10); expect(s.v.length).toBe(120); expect(s.v[0]).toBeCloseTo(3); expect(s.v[70]).toBeCloseTo(6.5);
   });
+  it("joins a time column that starts again (two halves in one file) end to end", () => {
+    const half = (sp: number) => { const r: string[] = []; for (let i = 0; i < 3000; i++) r.push(`${(i / 10).toFixed(1)},${i >= 1000 && i < 1600 ? sp : 3}`); return r; };
+    const s = parseCsv(["time,speed_ms", ...half(7), ...half(3)].join("\n"));
+    expect(s.v.length).toBeGreaterThanOrEqual(600); expect(s.v.length).toBeLessThanOrEqual(601);
+    expect(s.v[130]).toBeCloseTo(7); expect(s.v[430]).toBeCloseTo(3);
+    expect(s.warnings.join(" ")).toMatch(/starts again once/);
+    const one = parseCsv(["time,speed_ms", ...half(7)].join("\n"));
+    expect(one.warnings.join(" ")).not.toMatch(/starts again/);
+  });
   it("reads a time column in milliseconds, named or not", () => {
     const named = ["time_ms,speed_ms"]; for (let i = 0; i < 1200; i++) named.push(`${i * 100},${i >= 600 && i < 900 ? 6 : 3}`);
     const a = parseCsv(named.join("\n"));

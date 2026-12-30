@@ -113,6 +113,17 @@ export function parseCsv(text: string): ParsedSession {
     else { const x = Number(c[xi]), y = Number(c[yi]); if (Number.isFinite(x) && Number.isFinite(y)) rows.push({ t, x, y }); }
   }
   if (rows.length < 2) throw new Error("Couldn't read any numeric rows.");
+  // a time column that starts again part-way (both halves exported into one file, each from 0): join the parts end to end
+  // instead of sorting them into each other, which would average two halves' speeds second by second
+  const fileSteps = rows.slice(1).map((r, i) => r.t - rows[i].t).filter((d) => d > 0).sort((a, b) => a - b);
+  const step0 = fileSteps[Math.floor(fileSteps.length / 2)] ?? 1;
+  let restarts = 0, offset = 0, last = -Infinity;
+  for (const r of rows) {
+    if (r.t + offset < last - 50 * step0) { offset = last + step0 - r.t; restarts++; }
+    r.t += offset;
+    last = Math.max(last, r.t);
+  }
+  if (restarts) warnings.push(`The time column starts again ${restarts === 1 ? "once" : `${restarts} times`} (halves exported together?), so the parts were joined end to end.`);
   rows.sort((a, b) => a.t - b.t);
   const gaps = () => rows.slice(1).map((r, i) => r.t - rows[i].t).filter((d) => d > 0).sort((a, b) => a - b);
   let dt = gaps()[Math.floor(gaps().length / 2)] ?? 1;
