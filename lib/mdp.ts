@@ -109,8 +109,10 @@ export function parseCsv(text: string): ParsedSession {
     const c = line.split(sep).map((x) => { const v = x.trim().replace(/^"|"$/g, ""); return sep === ";" && /^(?:\d+:)*-?\d+,\d+$/.test(v) ? v.replace(",", ".") : v; });
     const t = parseTime(c[ti] ?? "");
     if (!Number.isFinite(t)) continue;
-    if (si >= 0) { const s = Number(c[si]); if (Number.isFinite(s)) rows.push({ t, s }); }
-    else { const x = Number(c[xi]), y = Number(c[yi]); if (Number.isFinite(x) && Number.isFinite(y)) rows.push({ t, x, y }); }
+    // an empty cell is a second without data, not a standing player (Number("") is 0)
+    const num = (v: string | undefined) => (v === undefined || v === "" ? NaN : Number(v));
+    if (si >= 0) { const s = num(c[si]); if (Number.isFinite(s)) rows.push({ t, s }); }
+    else { const x = num(c[xi]), y = num(c[yi]); if (Number.isFinite(x) && Number.isFinite(y)) rows.push({ t, x, y }); }
   }
   if (rows.length < 2) throw new Error("Couldn't read any numeric rows.");
   // a time column that starts again part-way (both halves exported into one file, each from 0): join the parts end to end

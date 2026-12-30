@@ -64,6 +64,15 @@ describe("matches the Python pipeline", () => {
 });
 
 describe("CSV upload", () => {
+  it("reads empty speed or position cells as untracked seconds, not as standing still", () => {
+    const rows = ["time,speed"]; for (let i = 0; i < 600; i++) rows.push(`${i},${i >= 200 && i < 260 ? "" : 4}`);
+    const s = parseCsv(rows.join("\n"));
+    expect(s.v[230]).toBe(-1); expect(s.v[100]).toBeCloseTo(4);
+    const xy = ["time,x,y"]; for (let i = 0; i < 600; i++) xy.push(i >= 200 && i < 260 ? `${i},,` : `${i},${i * 4},10`);
+    const p = parseCsv(xy.join("\n"));
+    expect(p.warnings.join(" ")).not.toMatch(/faster than 11/);
+    expect(p.v[230]).toBe(-1); expect(p.v[100]).toBeCloseTo(4);
+  });
   it("reads 10 Hz speed in m/s", () => {
     const rows = ["time,speed"]; for (let i = 0; i < 1200; i++) rows.push(`${(i / 10).toFixed(1)},${i >= 600 && i < 900 ? 6 : 3}`);
     const s = parseCsv(rows.join("\n"));
