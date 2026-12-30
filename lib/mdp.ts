@@ -71,6 +71,9 @@ function parseTime(s: string): number {
   if (/^\d+(\.\d+)?$/.test(t)) return Number(t);
   const m = t.match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/);
   if (m) return Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+  // a spreadsheet clock time with AM or PM ("2:05:31 PM", "12:00:04 a.m."): 12 AM is midnight, 12 PM noon
+  const ap = t.match(/^(\d{1,2}):(\d{2}):(\d{2}(?:\.\d+)?)\s?([ap])\.?m\.?$/i);
+  if (ap && Number(ap[1]) >= 1 && Number(ap[1]) <= 12) return ((Number(ap[1]) % 12) + (/p/i.test(ap[4]) ? 12 : 0)) * 3600 + Number(ap[2]) * 60 + Number(ap[3]);
   const d = Date.parse(t);
   return Number.isFinite(d) ? d / 1000 : NaN;
 }

@@ -266,3 +266,13 @@ describe("long high-rate files", () => {
     expect(Date.now() - t0).toBeLessThan(5000);
   });
 });
+
+describe("clock times with AM or PM", () => {
+  it("are read, across noon too", () => {
+    const rows = ["time,speed_ms"];
+    for (let i = 0; i < 300; i++) { const s = 11 * 3600 + 59 * 60 + i; const h = Math.floor(s / 3600), h12 = h % 12 || 12; rows.push(`${h12}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"},3`); }
+    const p = parseCsv(rows.join("\n"));
+    expect(p.v.length).toBe(300);
+    expect(p.v.every((x) => x === 3)).toBe(true);
+  });
+});
