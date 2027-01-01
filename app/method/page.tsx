@@ -5,6 +5,8 @@ import type { Norms } from "@/lib/mdp";
 
 export const metadata: Metadata = { title: "Method and validation · PeakReady" };
 const norms = normsJson as unknown as Norms;
+import { lengthsPhrase } from "@/lib/pitch";
+
 const GROUPS = ["Central Defender", "Full Back", "Midfield", "Wide Attacker", "Center Forward"] as const;
 
 function Stat({ n, t }: { n: string; t: string }) {
@@ -13,6 +15,33 @@ function Stat({ n, t }: { n: string; t: string }) {
 
 export default function Method() {
   const late = v.lateDecline as Record<string, { n: number; first15: number; last15: number; change: number; hsrFirst15: number; hsrLast15: number }>;
+  // one minute of running at each rate, to scale; a narrower drawing on phones so its words stay readable
+  const lateFig = (VW: number, cls: string) => (
+        <svg key={VW} viewBox={`0 0 ${VW} 236`} className={`block h-auto w-full ${cls}`} role="img" aria-label={`One minute of running at the first-15 and last-15 rates, to scale against a 105 m pitch length. ${GROUPS.filter((g) => late[g]).map((g) => `${g}: ${Number(late[g].first15).toFixed(0)} m, then ${Number(late[g].last15).toFixed(0)} m`).join("; ")}.`}>
+          {(() => {
+            const X0 = VW < 500 ? 126 : 132, k = (VW - X0 - 48) / 160; // metres to drawing units, 0 to 160 m
+            const rows = GROUPS.filter((g) => late[g]);
+            return (
+              <g>
+                <line x1={X0 + 105 * k} x2={X0 + 105 * k} y1={14} y2={rows.length * 42 + 10} stroke="#fff" strokeWidth={1.2} strokeDasharray="4 4" />
+                <text x={X0 + 105 * k} y={10} textAnchor="middle" fontSize={12} fill="#fff">one pitch length, 105 m</text>
+                {rows.map((g, i) => {
+                  const y = 30 + i * 42, a = Number(late[g].first15), b = Number(late[g].last15);
+                  return (
+                    <g key={g}>
+                      <text x={X0 - 10} y={y + 9} textAnchor="end" fontSize={VW < 500 ? 12.5 : 14} fontWeight={700} fill="#fff">{g}</text>
+                      <rect x={X0} y={y} width={a * k} height={6} fill="#fff" />
+                      <rect x={X0} y={y + 10} width={b * k} height={4} fill="#a9d6b3" />
+                      <text x={X0 + a * k + 6} y={y + 7} fontSize={13} fill="#fff" style={{ fontFamily: "var(--font-num)" }}>{a.toFixed(0)} m</text>
+                      <text x={X0 + b * k + 6} y={y + 17} fontSize={13} fill="#d6eedc" style={{ fontFamily: "var(--font-num)" }}>{b.toFixed(0)} m</text>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })()}
+        </svg>
+  );
   return (
     <div>
       <section className="bg-grass-deep px-4 pb-6 pt-5 text-white sm:px-6">
@@ -53,6 +82,15 @@ export default function Method() {
 
       <h2 className="mt-10 border-t-2 border-grass pt-5 text-[24px]">Also in the data: the last 15 minutes</h2>
       <p className="mt-2">Players who played both full halves, distance and high-speed running per minute in the first 15 minutes against the last 15 of regular time:</p>
+      {/* one minute of running at each rate, drawn to scale against a pitch length; the table below has the same numbers */}
+      <figure className="mt-4 bg-grass px-4 py-4 text-white">
+        {[[640, "max-sm:hidden"], [360, "sm:hidden"]].map(([VW, cls]) => lateFig(VW as number, cls as string))}
+        <figcaption className="mt-2 text-[15px]">One minute of running, drawn to scale: white, the first 15 minutes; pale green, the last 15. {(() => {
+          const loss = GROUPS.filter((g) => late[g]).map((g) => [g, Number(late[g].first15) - Number(late[g].last15)] as const).sort((x, y) => x[1] - y[1]);
+          const lo = loss[0], hi = loss[loss.length - 1];
+          return `A late minute is ${lo[1].toFixed(0)} m shorter for a ${lo[0].toLowerCase()} and ${hi[1].toFixed(0)} m shorter for a ${hi[0].toLowerCase()}: ${lengthsPhrase(hi[1])}.`;
+        })()}</figcaption>
+      </figure>
       <table className="mt-3 w-full text-left text-[15px] tabular">
         <caption className="sr-only">First 15 vs last 15 minutes</caption>
         <thead><tr className="border-b border-line text-muted"><th className="py-2 font-semibold">Position</th><th className="font-semibold">n</th><th className="font-semibold">Distance m/min</th><th className="font-semibold">Change</th><th className="font-semibold">High-speed m/min</th></tr></thead>
