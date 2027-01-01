@@ -5,6 +5,7 @@ import normsJson from "@/data/norms.json";
 import type { Norms } from "@/lib/mdp";
 import { lengthsPhrase, SPOTS } from "@/lib/pitch";
 import { Pitch, useUpright } from "@/components/Pitch";
+import { Clock } from "@/components/Clock";
 
 const norms = normsJson as unknown as Norms;
 const W = norms.windows; // 1, 2, 3, 4, 5, 6, 8, 10
@@ -56,16 +57,7 @@ export function PitchHome({ matches }: { matches: number }) {
             </p>
           </div>
           <div className="space-y-4">
-            <div>
-              <label htmlFor="clock" className="flex items-baseline justify-between gap-3 font-semibold">
-                <span>Match clock: how long a stretch</span><span className="num text-[30px]">{w} min</span>
-              </label>
-              <input id="clock" type="range" className="clock mt-1" min={0} max={W.length - 1} step={1} value={wi}
-                onChange={(e) => setWi(Number(e.target.value))} aria-valuetext={`${w} ${w === 1 ? "minute" : "minutes"}`} />
-              <div className="relative h-5 text-[13px] text-chalk-dim" aria-hidden="true">
-                {W.map((x, i) => <span key={x} className="fig absolute -translate-x-1/2" style={{ left: `calc(15px + ${(i / (W.length - 1))} * (100% - 30px))` }}>{x}</span>)}
-              </div>
-            </div>
+            <Clock windows={W} index={wi} onChange={setWi} />
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               <div className="seg-chalk" role="group" aria-label="What to measure">
                 {(Object.keys(MET) as M[]).map((m) => <button key={m} aria-pressed={m === metric} onClick={() => setMetric(m)}>{MET[m].short}</button>)}

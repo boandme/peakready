@@ -45,3 +45,14 @@ export const SPOTS: Record<string, { at: [number, number]; pair?: [number, numbe
   "Wide Attacker": { at: [74, 9], pair: [74, 59], abbr: "WA", name: "Wide attacker" },
   "Center Forward": { at: [88, 34], abbr: "CF", name: "Centre forward" },
 };
+
+/** A session against its target for one window, in metres and in lengths: the gap between the ends of the two lines. */
+export function pitchGap(sessionRate: number | null, targetRate: number, minutes: number) {
+  const target = targetRate * minutes;
+  if (sessionRate === null) return { session: null, target, short: null, words: "not enough tracked data for this window" };
+  const session = sessionRate * minutes, short = target - session;
+  const words = short <= 0.5
+    ? `reached the target${short < -0.5 ? `, ${Math.round(-short)} m past it` : ""}`
+    : `${Math.round(short)} m short: ${lengthsPhrase(short)}`;
+  return { session, target, short, words };
+}

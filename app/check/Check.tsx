@@ -5,6 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { METRIC_LABEL, pctOfWorst, type Pcts, type Row } from "@/lib/mdp";
 import type { Report } from "@/lib/report";
 import { CurveChart } from "@/components/CurveChart";
+import { Pitch, useUpright } from "@/components/Pitch";
+import { Clock } from "@/components/Clock";
+import { pitchGap, SPOTS } from "@/lib/pitch";
 import { loadPlayerSeries } from "@/lib/series";
 
 const GROUPS = ["Central Defender", "Full Back", "Midfield", "Wide Attacker", "Center Forward"];
@@ -73,13 +76,13 @@ export default function Check() {
   const [toResult, setToResult] = useState(0);
   useEffect(() => { if (toResult && res) { resH.current?.scrollIntoView({ block: "start" }); resH.current?.focus({ preventScroll: true }); } }, [toResult, res]);
 
-  const run = async (o: { example?: Example } = {}) => {
+  const run = async (o: { example?: Example; group?: string } = {}) => {
     setErr(null); setBusy(true);
     try {
       let body: Record<string, unknown>;
       let lab: string;
       const ex = o.example ?? examples.find((e) => e.key === exKey);
-      const g = o.example?.group ?? group;
+      const g = o.group ?? o.example?.group ?? group;
       if (o.example || mode === "example") {
         if (!ex) throw new Error("Choose an example session.");
         body = { group: g, v: await loadPlayerSeries(ex.matchId, ex.playerId) };
@@ -93,7 +96,7 @@ export default function Check() {
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Something went wrong.");
       setRes(j); setLabel(lab);
-      if (!o.example) setToResult((n) => n + 1);
+      if (!o.example && !o.group) setToResult((n) => n + 1);
     } catch (e) { setErr((e as Error).message); setRes(null); }
     setBusy(false);
   };
@@ -125,102 +128,150 @@ export default function Check() {
     return (["dist", "hsr", "spr"] as const).map((m) => ({ m, rows: rep.rows.filter((r) => r.metric === m) }));
   }, [rep]);
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-4xl font-bold print:text-2xl">Readiness check</h1>
-      <p className="mt-2 max-w-3xl text-muted print:hidden">Compare a rehab, conditioning or training session with what a match asks of that position in its hardest windows. Upload your own GPS export, or try a real substitute appearance from the data.</p>
+  // what the pitch shows: one metric and one window; a new result opens on its biggest gap
+  const up = useUpright();
+  const [pm, setPm] = useState<"dist" | "hsr" | "spr">("dist");
+  const [pwi, setPwi] = useState(2);
+  useEffect(() => {
+    if (!rep || !res) return;
+    const g0 = [...rep.gaps].sort((a, b) => a.pct - b.pct)[0];
+    if (g0) { setPm(g0.metric); setPwi(Math.max(0, res.windows.indexOf(g0.window))); }
+  }, [rep, res]);
+  const pick = (g: string) => { setGroup(g); if (res) void run({ group: g }); };
+  const pw = res?.windows[pwi] ?? 3;
+  const pv = rep ? rep.curve[pm][pwi] ?? null : null;
+  const pGap = res && rep ? pitchGap(pv, res.metrics[pm][String(pw)].p90, pw) : null;
+  const lower = !!rep && pw >= (rep.lowerFrom[pm] ?? Infinity);
+  const PM = { dist: "Distance", hsr: "High-speed", spr: "Sprint" } as const;
+  const POS = res ? (SPOTS[res.group]?.name ?? res.group).toLowerCase() : "";
+  const m0 = (v: number) => Math.round(v).toLocaleString("en-US");
 
-      <section className="card mt-6 grid gap-5 p-5 lg:grid-cols-[0.7fr_2fr_auto] lg:items-end print:hidden">
-        <div>
-          <label htmlFor="pos" className="font-semibold">Position to compare with</label>
-          <select id="pos" value={group} onChange={(e) => setGroup(e.target.value)} className="field mt-1 w-full">
-            {GROUPS.map((g) => <option key={g}>{g}</option>)}
-          </select>
-        </div>
-        <div>
-          <div className="seg mb-2" role="group" aria-label="Session source">
-            <button aria-pressed={mode === "example"} onClick={() => setMode("example")}>Real example</button>
-            <button aria-pressed={mode === "upload"} onClick={() => setMode("upload")}>Upload CSV</button>
+  return (
+    <div>
+      <section aria-labelledby="chk-h" className="bg-grass-deep px-4 pb-5 pt-5 text-white sm:px-6 print:hidden">
+        <h1 id="chk-h" className="text-[30px] sm:text-[40px]">Readiness check</h1>
+        <p className="mt-1 max-w-3xl text-[16px] text-chalk-dim">Lay a rehab, conditioning or training session on the pitch beside what a match asks of that position in its hardest stretch. Upload your own GPS export, or try a real substitute appearance from the data.</p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] lg:items-end">
+          <div>
+            <label htmlFor="pos" className="font-semibold">Position to compare with</label>
+            <select id="pos" value={group} onChange={(e) => setGroup(e.target.value)} className="field mt-1 w-full text-ink">
+              {GROUPS.map((g) => <option key={g}>{g}</option>)}
+            </select>
           </div>
-          {mode === "example" ? (
-            <>
-              <label htmlFor="ex" className="sr-only">Example session</label>
-              <select id="ex" value={exKey} onChange={(e) => { setExKey(e.target.value); const ex = examples.find((x) => x.key === e.target.value); if (ex) setGroup(ex.group); }} className="field w-full">
-                {([[undefined, "From the match explorer"], ["sub", "Substitute appearances (18 to 40 minutes)"], ["full", "Full matches"]] as const).map(([k, name]) => {
-                  const list = examples.filter((e) => e.kind === k);
-                  return list.length ? <optgroup key={name} label={name}>{list.map((e) => <option key={e.key} value={e.key}>{e.label}</option>)}</optgroup> : null;
-                })}
-              </select>
-            </>
-          ) : (
-            <div>
-              <label htmlFor="csv" className="font-semibold">GPS or tracking export (.csv)</label>
-              <input id="csv" type="file" accept=".csv,text/csv,.txt" className="mt-2 block w-full text-[15px] file:mr-3 file:min-h-11 file:cursor-pointer file:border-2 file:border-solid file:border-ink file:bg-white file:px-4 file:font-semibold file:text-ink hover:file:underline"
-                onChange={async (e) => { const f = e.target.files?.[0]; if (f) setFile({ name: f.name, text: await f.text() }); }} />
-              <p className="mt-1 text-[15px] text-muted">Columns: time (seconds, milliseconds, mm:ss or hh:mm:ss) and speed (m/s or km/h; say which in the header, such as speed_kmh), or time, x and y in metres. Commas, semicolons or tabs. Any sampling rate. <button className="underline" onClick={downloadSample}>Download a sample file</button></p>
+          <div className="min-w-0">
+            <div className="seg-chalk mb-2" role="group" aria-label="Session source">
+              <button aria-pressed={mode === "example"} onClick={() => setMode("example")}>Real example</button>
+              <button aria-pressed={mode === "upload"} onClick={() => setMode("upload")}>Upload CSV</button>
             </div>
-          )}
+            {mode === "example" ? (
+              <>
+                <label htmlFor="ex" className="sr-only">Example session</label>
+                <select id="ex" value={exKey} onChange={(e) => { setExKey(e.target.value); const ex = examples.find((x) => x.key === e.target.value); if (ex) setGroup(ex.group); }} className="field w-full text-ink">
+                  {([[undefined, "From the match explorer"], ["sub", "Substitute appearances (18 to 40 minutes)"], ["full", "Full matches"]] as const).map(([k, name]) => {
+                    const list = examples.filter((e) => e.kind === k);
+                    return list.length ? <optgroup key={name} label={name}>{list.map((e) => <option key={e.key} value={e.key}>{e.label}</option>)}</optgroup> : null;
+                  })}
+                </select>
+              </>
+            ) : (
+              <div>
+                <label htmlFor="csv" className="font-semibold">GPS or tracking export (.csv)</label>
+                <input id="csv" type="file" accept=".csv,text/csv,.txt" className="mt-2 block w-full text-[15px] file:mr-3 file:min-h-11 file:cursor-pointer file:border-2 file:border-solid file:border-white file:bg-white file:px-4 file:font-semibold file:text-grass-deep hover:file:underline"
+                  onChange={async (e) => { const f = e.target.files?.[0]; if (f) setFile({ name: f.name, text: await f.text() }); }} />
+                <p className="mt-1 text-[15px] text-chalk-dim">Columns: time (seconds, milliseconds, mm:ss or hh:mm:ss) and speed (m/s or km/h; say which in the header, such as speed_kmh), or time, x and y in metres. Commas, semicolons or tabs. Any sampling rate. <button className="min-h-11 text-white underline" onClick={downloadSample}>Download a sample file</button></p>
+              </div>
+            )}
+          </div>
+          <button className="btn btn-bib px-6 py-2.5" onClick={() => run()} disabled={busy}>{busy ? "Checking…" : "Check session"}</button>
         </div>
-        <button className="btn btn-primary px-6 py-2.5" onClick={() => run()} disabled={busy}>{busy ? "Checking…" : "Check session"}</button>
       </section>
-      {err && <p className="mt-4 bg-bad-soft px-4 py-3 text-bad" role="alert">{err}</p>}
+      {err && <p className="mx-4 mt-4 bg-bad-soft px-4 py-3 text-bad sm:mx-6" role="alert">{err}</p>}
 
       {res && rep && byMetric && (
-        <div className="mt-6 space-y-5" aria-live="polite">
-          <section className="card p-5">
+        <div aria-live="polite">
+          {judged && pGap && (
+            <section aria-label="The session on the pitch" className="print:hidden">
+              <div className="bg-grass px-2 pt-3 sm:px-4">
+                <Pitch group={res.group} onPick={pick} drawKey={`${label}-${res.group}-${pm}-${pw}`} maxH={up ? "calc(100svh - 300px)" : "calc(100svh - 250px)"}
+                  label={`Pitch drawn to scale. ${PM[pm]} in the hardest ${pw} minutes: the ${POS} worst case is ${m0(pGap.target)} m; this session ${pGap.session === null ? "has no value" : `${lower ? "at least " : ""}${m0(pGap.session)} m`}.`}
+                  runs={[
+                    { metres: pGap.target, color: "#ffffff", width: 1.5, offset: 0, label: `Target ${m0(pGap.target)} m` },
+                    ...(pGap.session !== null ? [{ metres: pGap.session, color: "#ff7a1a", width: 1.5, offset: 1.9, label: `Session ${lower ? "≥ " : ""}${m0(pGap.session)} m`, labelColor: "#ffb27a" }] : []),
+                  ]} />
+                <p className="mx-auto max-w-5xl py-2 text-center text-[14px] text-white">White: the {POS} worst case. Orange: this session. Lines are distances to scale, laid in lengths of a 105 m pitch, not the routes run. Tap a position to compare with it instead.</p>
+              </div>
+              <div className="grid gap-x-10 gap-y-4 bg-grass-deep px-4 py-5 text-white sm:px-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+                <div>
+                  <p className="flex flex-wrap items-end gap-x-4 gap-y-1">
+                    <span className="num text-[64px] sm:text-[88px]">{pGap.short === null ? "–" : pGap.short <= 0.5 ? "Reached" : <>{m0(pGap.short)}<span className="text-[0.5em]"> m</span></>}</span>
+                    <span className="pb-2 text-[19px] font-semibold leading-snug">{pGap.short !== null && pGap.short > 0.5 ? "short of the worst case" : ""} in the hardest {pw === 1 ? "minute" : `${pw} minutes`} ({PM[pm].toLowerCase()})</span>
+                  </p>
+                  <p className="mt-2 text-[17px]">This session: <strong className="fig text-[20px]">{pGap.session === null ? "not enough data" : `${lower ? "at least " : ""}${m0(pGap.session)} m`}</strong>. {res.group} worst case: <strong className="fig text-[20px]">{m0(pGap.target)} m</strong>. {lower && pGap.short !== null && pGap.short > 0.5 ? "A lower bound because of tracking gaps, so the real gap may be smaller." : pGap.short !== null ? `The gap is ${pGap.words.replace(/^\d+ m short: /, "")}.` : ""}</p>
+                </div>
+                <div className="space-y-4">
+                  <Clock id="pclock" windows={res.windows} index={pwi} onChange={setPwi} label="Window on the pitch" />
+                  <div className="seg-chalk" role="group" aria-label="What the pitch shows">
+                    {(["dist", "hsr", "spr"] as const).map((m) => <button key={m} aria-pressed={m === pm} onClick={() => setPm(m)}>{PM[m]}</button>)}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          <div className="space-y-8 px-4 py-8 sm:px-6">
+          <section className="border-t-2 border-grass pt-5">
             <p className="mb-2 hidden text-[13px] print:block">PeakReady readiness check, printed {new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}. Conditioning targets only; clearance to play is the medical team&apos;s decision.</p>
-            <h2 ref={resH} tabIndex={-1} className="scroll-mt-4 text-lg font-semibold text-muted focus:outline-none">{label} against {res.group.toLowerCase()} match peaks ({res.n} <span className="whitespace-nowrap">player-matches</span>)</h2>
-            <p className="mt-1 text-3xl font-semibold" style={{ fontFamily: "var(--font-cond)" }}>{rep.headline}</p>
+            <h2 ref={resH} tabIndex={-1} className="scroll-mt-4 text-[17px] font-semibold text-muted focus:outline-none" style={{ fontStretch: "100%" }}>{label} against {res.group.toLowerCase()} match peaks ({res.n} <span className="whitespace-nowrap">player-matches</span>)</h2>
+            <p className="mt-2 max-w-5xl text-[26px] font-extrabold leading-tight sm:text-[32px]" style={{ fontStretch: "112%" }}>{rep.headline}</p>
             {rep.next && <p className="mt-2 max-w-4xl text-lg">{rep.next}</p>}
             <p className="no-print mt-2 text-[16px]"><Link className="font-semibold underline" href={`/plan?group=${encodeURIComponent(group)}`}>Plan the next session for a {group.toLowerCase()}</Link>: what each drill length must hold, and how many sessions it takes to trust it.</p>
-            {judged && <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[16px] print:mt-1 print:gap-x-3 print:text-[12px]">
-              <li className={`flex items-center gap-2 ${STATUS["worst-case"].cls}`}><Mark fill={1} cls="" /><span><strong className="fig">{rep.counts.worst}</strong> reached worst case</span></li>
-              <li className={`flex items-center gap-2 ${STATUS.typical.cls}`}><Mark fill={0.5} cls="" /><span><strong className="fig">{rep.counts.typical}</strong> typical, not worst case</span></li>
-              <li className={`flex items-center gap-2 ${STATUS.below.cls}`}><Mark fill={0} cls="" /><span><strong className="fig">{rep.counts.below}</strong> below typical</span></li>
-              {rep.counts.gap > 0 && <li className="flex items-center gap-2 text-muted"><Mark fill={-1} cls="" /><span><strong className="fig">{rep.counts.gap}</strong> not known (tracking gaps)</span></li>}
-              {rep.counts.na > 0 && <li className="flex items-center gap-2 text-muted"><Mark fill={-1} cls="" /><span><strong className="fig">{rep.counts.na}</strong> too long for this session</span></li>}
+            {judged && <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[16px] print:mt-1 print:gap-x-3 print:text-[12px]">
+              <li className={`flex items-center gap-2 ${STATUS["worst-case"].cls}`}><Mark fill={1} cls="" /><span><strong className="fig text-[22px]">{rep.counts.worst}</strong> reached worst case</span></li>
+              <li className={`flex items-center gap-2 ${STATUS.typical.cls}`}><Mark fill={0.5} cls="" /><span><strong className="fig text-[22px]">{rep.counts.typical}</strong> typical, not worst case</span></li>
+              <li className={`flex items-center gap-2 ${STATUS.below.cls}`}><Mark fill={0} cls="" /><span><strong className="fig text-[22px]">{rep.counts.below}</strong> below typical</span></li>
+              {rep.counts.gap > 0 && <li className="flex items-center gap-2 text-muted"><Mark fill={-1} cls="" /><span><strong className="fig text-[22px]">{rep.counts.gap}</strong> not known (tracking gaps)</span></li>}
+              {rep.counts.na > 0 && <li className="flex items-center gap-2 text-muted"><Mark fill={-1} cls="" /><span><strong className="fig text-[22px]">{rep.counts.na}</strong> too long for this session</span></li>}
             </ul>}
-            <p className="mt-3 text-[15px] text-muted tabular">Session: {rep.minutes.toFixed(1)} tracked minutes · {Math.round(rep.totals.dist).toLocaleString("en-US")} m total · {Math.round(rep.totals.hsr).toLocaleString("en-US")} m above 19.8 km/h · {Math.round(rep.totals.spr).toLocaleString("en-US")} m above 25.2 km/h · top speed {rep.totals.topKmh.toFixed(1)} km/h (1-second mean).
-              {" "}A typical {res.group.toLowerCase()} match per 90 minutes: {Math.round(res.per90.dist.p50).toLocaleString("en-US")} m total, {Math.round(res.per90.hsr.p50)} m above 19.8 km/h and {Math.round(res.per90.spr.p50)} m above 25.2 km/h.</p>
+            <p className="mt-3 text-[15px] text-muted tabular">Session: {rep.minutes.toFixed(1)} tracked minutes · {Math.round(rep.totals.dist).toLocaleString("en-US")} m total · {Math.round(rep.totals.hsr).toLocaleString("en-US")} m above 19.8 km/h · {Math.round(rep.totals.spr).toLocaleString("en-US")} m above 25.2 km/h · top speed {rep.totals.topKmh.toFixed(1)} km/h (1-second mean).
+              {" "}A typical {res.group.toLowerCase()} match per 90 minutes: {Math.round(res.per90.dist.p50).toLocaleString("en-US")} m total, {Math.round(res.per90.hsr.p50)} m above 19.8 km/h and {Math.round(res.per90.spr.p50)} m above 25.2 km/h.</p>
             {judged && <div className="mt-3 flex flex-wrap gap-2">
               <button className="btn btn-ghost text-[15px]" onClick={downloadReport}>Download results (CSV)</button>
               <button className="btn btn-ghost text-[15px]" onClick={() => window.print()}>Print</button>
             </div>}
             <details className="mt-3 text-[15px] text-muted print:hidden">
-              <summary className="cursor-pointer font-semibold text-ink">How to read this</summary>
-              <p className="mt-1">For each window length, PeakReady finds the hardest stretch of the session and divides the metres covered by the minutes, giving metres per minute (m/min). It does the same for every match in the data. <strong>Typical peak</strong> is what the median player-match reached in its hardest window of that length; <strong>worst case</strong> is what the hardest 10% of matches reached. A returning player who has met worst case in training has already done the most intense running a match is likely to ask of them.</p>
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-ink">How to read this</summary>
+              <p className="mt-1">For each window length, PeakReady finds the hardest stretch of the session and divides the metres covered by the minutes, giving metres per minute (m/min). It does the same for every match in the data. <strong>Typical peak</strong> is what the median player-match reached in its hardest window of that length; <strong>worst case</strong> is what the hardest 10% of matches reached. A returning player who has met worst case in training has already done the most intense running a match is likely to ask of them. On the pitch, the same two numbers are multiplied by the minutes and drawn as metres.</p>
             </details>
             {[...res.meta.warnings, ...rep.notes].map((w) => <p key={w} className="mt-2 border-2 border-warn bg-warn-soft px-3 py-2 text-[15px] text-warn print:mt-1 print:px-2 print:py-1 print:text-[12px]">{w}</p>)}
           </section>
 
-          {judged && <div className="grid gap-5">
-            {byMetric.map(({ m, rows }) => (
-              <section key={m} className="card grid min-w-0 gap-4 p-4 lg:grid-cols-[1.7fr_1fr] lg:items-center">
-                <div className="min-w-0">
-                <h2 className="text-xl font-semibold">{METRIC_LABEL[m]}</h2>
+          {judged && byMetric.map(({ m, rows }) => (
+            <section key={m} className="grid min-w-0 gap-5 border-t-2 border-grass pt-5 xl:grid-cols-[1.25fr_1fr] xl:items-start">
+              <div className="min-w-0">
+                <h2 className="text-[22px]">{METRIC_LABEL[m]}</h2>
                 <div className="print:hidden"><CurveChart windows={res.windows} band={res.windows.map((w) => res.metrics[m][String(w)])} session={rep.curve[m]} lowerFrom={rep.lowerFrom[m]} unit="m/min" title={`${METRIC_LABEL[m]}: session against ${res.group} match peaks`} height={250} /></div>
-                </div>
-                <div className="min-w-0">
+              </div>
+              <div className="min-w-0">
                 <table className="w-full text-left text-[15px] max-[359px]:text-[13px]">
                   <caption className="sr-only">{METRIC_LABEL[m]}: session peak against worst case, by window</caption>
-                  <thead><tr className="border-b-2 border-ink"><th className="py-1 pr-2 font-semibold">Window</th><th className="whitespace-nowrap py-1 pr-2 text-right font-semibold"><span className="mr-1 inline-block h-[3px] w-4 bg-session align-middle" aria-hidden="true" />Session</th><th className="whitespace-nowrap py-1 pr-2 text-right font-semibold">Worst case</th><th className="py-1 font-semibold">Status</th></tr></thead>
+                  <thead><tr className="border-b-2 border-grass"><th className="py-1 pr-2 font-semibold">Window</th><th className="whitespace-nowrap py-1 pr-2 text-right font-semibold"><span className="mr-1 inline-block h-[3px] w-4 bg-session align-middle" aria-hidden="true" />Session</th><th className="whitespace-nowrap py-1 pr-2 text-right font-semibold">Worst case</th><th className="py-1 font-semibold">Status</th></tr></thead>
                   <tbody>
                     {rows.map((r) => (
                       <tr key={r.window} className="border-b border-line">
-                        <td className="fig py-1.5 pr-2 print:py-0.5">{r.window} min</td>
-                        <td className="fig py-1.5 pr-2 text-right">{r.value === null ? "–" : r.window >= (rep.lowerFrom[m] ?? Infinity) ? <><span aria-hidden="true">≥</span><span className="sr-only">at least </span>{r.value.toFixed(1)}</> : r.value.toFixed(1)}</td>
-                        <td className="fig py-1.5 pr-2 text-right">{r.p90.toFixed(1)}{r.ofP90 === null ? "" : <span className="ml-1 font-normal text-muted">({pctOfWorst(r.ofP90)}%)</span>}</td>
+                        <td className="fig py-1.5 pr-2 text-[18px] print:py-0.5">{r.window} min</td>
+                        <td className="fig py-1.5 pr-2 text-right text-[18px]">{r.value === null ? "–" : r.window >= (rep.lowerFrom[m] ?? Infinity) ? <><span aria-hidden="true">≥</span><span className="sr-only">at least </span>{r.value.toFixed(1)}</> : r.value.toFixed(1)}</td>
+                        <td className="fig py-1.5 pr-2 text-right text-[18px]">{r.p90.toFixed(1)}{r.ofP90 === null ? "" : <span className="ml-1 font-normal text-muted" style={{ fontFamily: "var(--font-sans)", fontSize: 14 }}>({pctOfWorst(r.ofP90)}%)</span>}</td>
                         <td className={`py-1.5 ${STATUS[r.status].cls}`}><span className="flex items-center gap-2"><Mark fill={STATUS[r.status].fill} cls="" /><span className="sm:hidden">{STATUS[r.status].tiny}</span><span className="hidden sm:inline">{STATUS[r.status].short}</span></span></td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {rep.lowerFrom[m] !== undefined && <p className="mt-1 text-[14px] text-muted">≥ from {rep.lowerFrom[m]} minutes: a lower bound, because of tracking gaps (see the note above). The player may have done more, so below worst case the status is not known.</p>}
-                </div>
-              </section>
-            ))}
-          </div>}
+              </div>
+            </section>
+          ))}
           <p className="text-[15px] text-muted">Worst case is the 90th percentile of {res.group.toLowerCase()} match peaks for that window. These are conditioning exposure targets from broadcast tracking; GPS units and systems measure speed differently, so compare with a player&apos;s own pre-injury data when you have it. Clearance to play stays with the medical team.</p>
+          </div>
         </div>
       )}
     </div>

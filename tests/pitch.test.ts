@@ -30,3 +30,20 @@ describe("distance laid on the pitch", () => {
     expect(lengthsPhrase(131)).toBe("one and a quarter lengths");
   });
 });
+
+import { pitchGap } from "@/lib/pitch";
+describe("session against target on the pitch", () => {
+  it("gives the gap between the two line ends in metres and lengths", () => {
+    const g = pitchGap(137.3, 173.3, 3);
+    expect(g.target).toBeCloseTo(519.9, 6);
+    expect(g.session).toBeCloseTo(411.9, 6);
+    expect(g.words).toBe("108 m short: one full length");
+  });
+  it("says when the target is reached or passed", () => {
+    expect(pitchGap(180, 173.3, 3).words).toBe("reached the target, 20 m past it");
+    expect(pitchGap(173.3, 173.3, 3).words).toBe("reached the target");
+  });
+  it("has no line for a window the session could not fill", () => {
+    expect(pitchGap(null, 100, 10)).toMatchObject({ session: null, short: null });
+  });
+});
