@@ -20,7 +20,7 @@ await page.getByRole("button", { name: "High-speed running", exact: true }).clic
 await shot("03-position-demands.png", 0);
 await page.goto(`${URL}/check`); await page.getByText("Biggest gap").first().waitFor(); await page.waitForTimeout(600);
 await page.getByRole("button", { name: "Distance", exact: true }).click();
-await shot("04-readiness-check.png", await absY(page.getByRole("region", { name: "The session on the pitch" })) - 60);
+await shot("04-readiness-check.png", 0);
 // upload flow with a downloaded sample of a full match
 const full = await page.locator("#ex option").evaluateAll((os) => os.map((o) => [o.value, o.textContent]).filter(([, t]) => /·\s9\d\smin|·\s1\d\d\smin/.test(t)));
 await page.selectOption("#ex", full[0][0]);
