@@ -22,6 +22,21 @@ function pctRank(v: number, p: Pcts): string {
   return "";
 }
 
+/** This match's peak against the position's worst case, as a bar to scale on the tactics board; the words beside it say the same. */
+function Gauge({ v, typ, worst }: { v: number; typ: number; worst: number }) {
+  const top = Math.max(v, worst) * 1.3, x = (n: number) => 4 + (n / top) * 292;
+  return (
+    <svg viewBox="0 0 300 33" className="mt-1 block h-auto w-full max-w-md" aria-hidden="true">
+      <rect x={4} y={9} width={292} height={10} fill="#e3ece5" />
+      <rect x={4} y={9} width={x(v) - 4} height={10} fill="#1d5e2f" />
+      <line x1={x(typ)} x2={x(typ)} y1={5} y2={23} stroke="#0f3a1d" strokeWidth={1.5} strokeDasharray="2 2" />
+      <line x1={x(worst)} x2={x(worst)} y1={3} y2={25} stroke="#0f3a1d" strokeWidth={2.5} />
+      <text x={x(worst) + 3} y={29} fontSize={9} fill="#0f3a1d">worst case</text>
+      <text x={x(typ) - 3} y={29} fontSize={9} fill="#0f3a1d" textAnchor="end">typical</text>
+    </svg>
+  );
+}
+
 export default function Explorer() {
   const router = useRouter();
   const [idx, setIdx] = useState<IndexMatch[]>([]);
@@ -125,10 +140,10 @@ export default function Explorer() {
             {g && (
               <section className="mt-10 border-t-2 border-grass pt-5">
                 <h2 className="text-[22px]">Hardest windows against {player.group.toLowerCase()} norms</h2>
-                <ul className="mt-3 space-y-2 text-[16px] tabular">
-                  {view.d3 && <li>3-minute distance peak: <strong className="fig text-[21px]">{view.d3.value.toFixed(1)} m/min</strong>, {pctRank(view.d3.value, g.metrics.dist["3"])} (worst case {g.metrics.dist["3"].p90.toFixed(1)}).</li>}
-                  {view.h3 && <li>3-minute high-speed peak: <strong className="fig text-[21px]">{view.h3.value.toFixed(1)} m/min</strong>, {pctRank(view.h3.value, g.metrics.hsr["3"])} (worst case {g.metrics.hsr["3"].p90.toFixed(1)}).</li>}
-                  {view.h1 && <li>1-minute high-speed peak: <strong className="fig text-[21px]">{view.h1.value.toFixed(1)} m/min</strong>, {pctRank(view.h1.value, g.metrics.hsr["1"])} (worst case {g.metrics.hsr["1"].p90.toFixed(1)}).</li>}
+                <ul className="mt-3 space-y-4 text-[16px] tabular">
+                  {view.d3 && <li>3-minute distance peak: <strong className="fig text-[21px]">{view.d3.value.toFixed(1)} m/min</strong>, {pctRank(view.d3.value, g.metrics.dist["3"])} (typical {g.metrics.dist["3"].p50.toFixed(1)}, worst case {g.metrics.dist["3"].p90.toFixed(1)}).<Gauge v={view.d3.value} typ={g.metrics.dist["3"].p50} worst={g.metrics.dist["3"].p90} /></li>}
+                  {view.h3 && <li>3-minute high-speed peak: <strong className="fig text-[21px]">{view.h3.value.toFixed(1)} m/min</strong>, {pctRank(view.h3.value, g.metrics.hsr["3"])} (typical {g.metrics.hsr["3"].p50.toFixed(1)}, worst case {g.metrics.hsr["3"].p90.toFixed(1)}).<Gauge v={view.h3.value} typ={g.metrics.hsr["3"].p50} worst={g.metrics.hsr["3"].p90} /></li>}
+                  {view.h1 && <li>1-minute high-speed peak: <strong className="fig text-[21px]">{view.h1.value.toFixed(1)} m/min</strong>, {pctRank(view.h1.value, g.metrics.hsr["1"])} (typical {g.metrics.hsr["1"].p50.toFixed(1)}, worst case {g.metrics.hsr["1"].p90.toFixed(1)}).<Gauge v={view.h1.value} typ={g.metrics.hsr["1"].p50} worst={g.metrics.hsr["1"].p90} /></li>}
                 </ul>
                 <p className="mt-3 text-[15px] text-muted">Percentiles rank this match&apos;s hardest window among {player.group.toLowerCase()} player-matches with 60+ tracked minutes. Worst case is the 90th percentile: only 1 in 10 of those matches asked more.</p>
                 {SUM.tracked < 60 && <p className="mt-2 text-[15px] text-muted">Under 60 tracked minutes, so this match is not part of the norms.</p>}
