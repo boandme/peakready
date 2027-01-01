@@ -66,7 +66,8 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
   }));
   const placed: Box[] = [];
   return (
-    <div ref={wrap} className="relative mx-auto" style={{ width: `min(100%, (${maxH}) * ${vbW / vbH})` }}>
+    // never smaller than a size where the position buttons stand apart (short windows, 200% zoom): the page scrolls instead
+    <div ref={wrap} className="relative mx-auto" style={{ width: `min(100%, max(${maxH}, ${up ? 420 : 380}px) * ${vbW / vbH})` }}>
       <svg viewBox={`${-M} ${-M} ${vbW} ${vbH}`} className="block h-auto w-full" role="img" aria-label={label}>
         <g transform={turn}>
           {/* mown bands */}
