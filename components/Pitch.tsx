@@ -1,0 +1,113 @@
+"use client";
+import { useEffect, useState } from "react";
+import { lanes, PITCH, SPOTS } from "@/lib/pitch";
+
+export type Run = { metres: number; color: string; width: number; offset: number; label?: string; labelColor?: string };
+
+const M = 5; // run-off around the lines, metres
+const GROUPS = ["Central Defender", "Full Back", "Midfield", "Wide Attacker", "Center Forward"];
+
+/** Phones hold the pitch upright (own goal at the bottom), so it fills the screen instead of a thin strip. */
+export function useUpright(query = "(max-width: 639px)") {
+  const [v, setV] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia(query);
+    const on = () => setV(m.matches);
+    on();
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, [query]);
+  return v;
+}
+
+/**
+ * A football pitch from above, drawn to scale in metres (105 x 68), with distances laid on it as lengths of the pitch.
+ * The lines are distances to scale, not the routes players ran.
+ */
+export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh - 250px)" }: {
+  runs: Run[]; group?: string; onPick?: (g: string) => void; drawKey: string; label: string; maxH?: string;
+}) {
+  const up = useUpright();
+  const vbW = (up ? PITCH.W : PITCH.L) + 2 * M, vbH = (up ? PITCH.L : PITCH.W) + 2 * M;
+  // pitch metres (x along the length, y across) to drawing coordinates
+  const P = (x: number, y: number): [number, number] => (up ? [y, PITCH.L - x] : [x, y]);
+  const pct = ([X, Y]: [number, number]) => ({ left: `${((X + M) / vbW) * 100}%`, top: `${((Y + M) / vbH) * 100}%` });
+  const turn = up ? `translate(0 ${PITCH.L}) rotate(-90)` : undefined;
+  const chalk = { fill: "none", stroke: "#fff", strokeWidth: 0.32, opacity: 0.9 } as const;
+  const bands = 12;
+  return (
+    <div className="relative mx-auto" style={{ width: `min(100%, (${maxH}) * ${vbW / vbH})` }}>
+      <svg viewBox={`${-M} ${-M} ${vbW} ${vbH}`} className="block h-auto w-full" role="img" aria-label={label}>
+        <g transform={turn}>
+          {/* mown bands */}
+          {Array.from({ length: bands + 2 }, (_, i) => (
+            <rect key={i} x={-M + (i * (PITCH.L + 2 * M)) / (bands + 2)} y={-M} width={(PITCH.L + 2 * M) / (bands + 2) + 0.05} height={PITCH.W + 2 * M} fill={i % 2 ? "#23693a" : "#1d5e2f"} />
+          ))}
+          {/* markings, to IFAB dimensions */}
+          <rect x={0} y={0} width={PITCH.L} height={PITCH.W} {...chalk} />
+          <path d={`M${PITCH.L / 2} 0V${PITCH.W}`} {...chalk} />
+          <circle cx={PITCH.L / 2} cy={PITCH.W / 2} r={9.15} {...chalk} />
+          <circle cx={PITCH.L / 2} cy={PITCH.W / 2} r={0.4} fill="#fff" />
+          {[0, 1].map((s) => {
+            const gx = s ? PITCH.L : 0, d = s ? -1 : 1, cy = PITCH.W / 2;
+            return (
+              <g key={s}>
+                <rect x={s ? gx - 16.5 : 0} y={cy - 20.16} width={16.5} height={40.32} {...chalk} />
+                <rect x={s ? gx - 5.5 : 0} y={cy - 9.16} width={5.5} height={18.32} {...chalk} />
+                <circle cx={gx + d * 11} cy={cy} r={0.4} fill="#fff" />
+                <path d={`M${gx + d * 16.5} ${cy - 7.31} A9.15 9.15 0 0 ${s ? 0 : 1} ${gx + d * 16.5} ${cy + 7.31}`} {...chalk} />
+                <rect x={s ? gx : gx - 2} y={cy - 3.66} width={2} height={7.32} {...chalk} />
+              </g>
+            );
+          })}
+          {/* the distances, one length at a time */}
+          {runs.map((r, j) => {
+            let t = 0;
+            return lanes(r.metres, r.offset).map((l, k) => {
+              const dur = 0.16 * (l.len / PITCH.L);
+              const el = <path key={`${drawKey}-${j}-${k}`} className="len" pathLength={1} d={`M${l.x1} ${l.y}H${l.x2}`} stroke={r.color} strokeWidth={r.width} strokeLinecap="butt" fill="none" style={{ animationDelay: `${t}s`, animationDuration: `${dur}s` }} />;
+              t += dur;
+              return el;
+            });
+          })}
+        </g>
+        {/* where each run ends */}
+        {runs.map((r, j) => {
+          const ls = lanes(r.metres, r.offset);
+          const last = ls[ls.length - 1];
+          if (!last) return null;
+          const [X, Y] = P(last.x2, last.y);
+          const fwd = last.x2 > last.x1;
+          const anchorEnd = up ? X > PITCH.W / 2 : !fwd;
+          return (
+            <g key={`end-${drawKey}-${j}`} className="len-end" style={{ animationDelay: `${0.16 * (r.metres / PITCH.L)}s` }}>
+              <circle cx={X} cy={Y} r={1.1} fill={r.color} stroke="#0f3a1d" strokeWidth={0.3} />
+              {r.label && <text x={X + (anchorEnd ? -1.8 : 1.8)} y={Y + (up ? -1.6 : 1.1)} textAnchor={anchorEnd ? "end" : "start"} fontSize={up ? 3.4 : 3} fontWeight={800} fill={r.labelColor ?? "#fff"} stroke="#0f3a1d" strokeWidth={0.7} paintOrder="stroke" style={{ fontFamily: "var(--font-num)" }}>{r.label}</text>}
+            </g>
+          );
+        })}
+        {/* the second player of a pair, drawn only */}
+        {GROUPS.map((g) => {
+          const s = SPOTS[g];
+          if (!s.pair) return null;
+          const [X, Y] = P(...s.pair);
+          return <circle key={g} cx={X} cy={Y} r={2} fill={g === group ? "#ff7a1a" : "#fff"} opacity={0.9} />;
+        })}
+      </svg>
+      {onPick && (
+        <div role="group" aria-label="Position: choose one on the pitch">
+          {GROUPS.map((g) => {
+            const s = SPOTS[g], on = g === group;
+            return (
+              <button key={g} type="button" aria-pressed={on} onClick={() => onPick(g)} style={pct(P(...s.at))}
+                className={`absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 items-center gap-2 border-2 px-2 py-1 text-left text-[15px] font-bold leading-none hover:underline max-sm:px-1.5 ${on ? "border-white bg-bib text-[#1a0b00]" : "border-white bg-grass-deep text-white hover:bg-white hover:text-grass-deep"}`}>
+                <span className="num text-[22px]" aria-hidden="true">{s.abbr}</span>
+                <span className={`${on ? "" : "max-md:sr-only"} whitespace-nowrap`} style={{ fontStretch: "90%" }}>{s.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
