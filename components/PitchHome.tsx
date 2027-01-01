@@ -56,7 +56,8 @@ export function PitchHome({ matches }: { matches: number }) {
               <span>White: the worst case, reached in only 1 in 10 matches ({g.n} {name} player-matches). Pale green: an average {mins(w)} of the same matches, <strong className="fig text-[19px]">{m0(avg)} m</strong>{avg > 0 && <>, so the hardest stretch asks <strong className="fig text-[19px]">{(worst / avg).toFixed(1)}×</strong> as much</>}.</span>
             </p>
           </div>
-          <div className="space-y-4">
+          {/* on a phone the clock comes straight under the pitch, so the first thing to do is in sight */}
+          <div className="space-y-4 max-sm:order-first">
             <Clock windows={W} index={wi} onChange={setWi} />
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               <div className="seg-chalk" role="group" aria-label="What to measure">

@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import { lanes, PITCH, SPOTS } from "@/lib/pitch";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lanes, PITCH, placeLabel, SPOTS, type Box } from "@/lib/pitch";
 
 export type Run = { metres: number; color: string; width: number; offset: number; label?: string; labelColor?: string; below?: boolean };
 
@@ -35,8 +35,30 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
   const turn = up ? `translate(0 ${PITCH.L}) rotate(-90)` : undefined;
   const chalk = { fill: "none", stroke: "#fff", strokeWidth: 0.32, opacity: 0.9 } as const;
   const bands = 12;
+  // the position buttons, measured in drawing units, so run-end labels can keep clear of them
+  const wrap = useRef<HTMLDivElement>(null);
+  const [btns, setBtns] = useState<Box[]>([]);
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    if (!el || !onPick) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (!r.width) return;
+      const k = vbW / r.width;
+      setBtns(Array.from(el.querySelectorAll<HTMLElement>("[data-spot]")).map((b) => {
+        const q = b.getBoundingClientRect();
+        return { x1: (q.left - r.left) * k - M - 0.6, y1: (q.top - r.top) * k - M - 0.6, x2: (q.right - r.left) * k - M + 0.6, y2: (q.bottom - r.top) * k - M + 0.6 };
+      }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
+  }, [onPick, group, up, vbW]);
+  const placed: Box[] = [];
   return (
-    <div className="relative mx-auto" style={{ width: `min(100%, (${maxH}) * ${vbW / vbH})` }}>
+    <div ref={wrap} className="relative mx-auto" style={{ width: `min(100%, (${maxH}) * ${vbW / vbH})` }}>
       <svg viewBox={`${-M} ${-M} ${vbW} ${vbH}`} className="block h-auto w-full" role="img" aria-label={label}>
         <g transform={turn}>
           {/* mown bands */}
@@ -84,7 +106,7 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
           {GROUPS.map((g) => {
             const s = SPOTS[g], on = g === group;
             return (
-              <button key={g} type="button" aria-pressed={on} onClick={() => onPick(g)} style={pct(P(...s.at))}
+              <button key={g} data-spot={g} type="button" aria-pressed={on} onClick={() => onPick(g)} style={pct(P(...s.at))}
                 className={`absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 items-center gap-2 border-2 px-2 py-1 text-left text-[15px] font-bold leading-none hover:underline max-sm:px-1.5 ${on ? "border-white bg-bib text-[#1a0b00]" : "border-white bg-grass-deep text-white hover:bg-white hover:text-grass-deep"}`}>
                 <span className="num text-[22px]" aria-hidden="true">{s.abbr}</span>
                 <span className={`${on ? "" : "max-md:sr-only"} whitespace-nowrap`} style={{ fontStretch: "90%" }}>{s.name}</span>
@@ -107,13 +129,16 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
             <g key={`end-${drawKey}-${j}`} className="len-end" style={{ animationDelay: `${0.16 * (r.metres / PITCH.L)}s` }}>
               <circle cx={X} cy={Y} r={1.1} fill={r.color} stroke="#0f3a1d" strokeWidth={0.3} />
               {r.label && (() => {
-                const fs = up ? 3.4 : 3, tx = X + (anchorEnd ? -1.8 : 1.8), ty = Y + (up ? (r.below ? 4.4 : -1.6) : r.below ? 3.6 : -1.4);
+                const fs = up ? 3.4 : 3;
                 const w = r.label.length * fs * 0.4 + 1.2; // condensed figures: about half an em a character
+                const at = placeLabel(X, Y, w, fs, { end: anchorEnd, below: !!r.below }, [...btns, ...placed], { x1: -M, y1: -M, x2: vbW - M, y2: vbH - M });
+                placed.push(at.box);
+                const { tx, ty } = at;
                 return (
                   <g>
-                    {/* a chip behind the label, so it reads over lines and buttons alike */}
-                    <rect x={anchorEnd ? tx - w + 0.6 : tx - 0.6} y={ty - fs * 0.86} width={w} height={fs * 1.12} fill="#0f3a1d" opacity={0.95} />
-                    <text x={tx} y={ty} textAnchor={anchorEnd ? "end" : "start"} fontSize={fs} fontWeight={800} fill={r.labelColor ?? "#fff"} style={{ fontFamily: "var(--font-num)" }}>{r.label}</text>
+                    {/* a chip behind the label, so it reads over lines and grass alike */}
+                    <rect x={at.box.x1} y={at.box.y1} width={w} height={fs * 1.12} fill="#0f3a1d" opacity={0.95} />
+                    <text x={tx} y={ty} textAnchor={at.end ? "end" : "start"} fontSize={fs} fontWeight={800} fill={r.labelColor ?? "#fff"} style={{ fontFamily: "var(--font-num)" }}>{r.label}</text>
                   </g>
                 );
               })()}

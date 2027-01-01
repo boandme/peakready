@@ -56,3 +56,24 @@ export function pitchGap(sessionRate: number | null, targetRate: number, minutes
     : `${Math.round(short)} m short: ${lengthsPhrase(short)}`;
   return { session, target, short, words };
 }
+
+export type Box = { x1: number; y1: number; x2: number; y2: number };
+const hits = (a: Box, b: Box) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+
+/**
+ * Where a run-end label goes: the first of a few spots beside the end dot that covers no position button and no earlier label
+ * and stays on the drawing. Falls back to the first spot. Drawing units throughout.
+ */
+export function placeLabel(X: number, Y: number, w: number, fs: number, prefer: { end: boolean; below: boolean }, avoid: Box[], view: Box) {
+  const h = fs * 1.12;
+  const spot = (end: boolean, dy: number) => {
+    const tx = X + (end ? -1.8 : 1.8), ty = Y + dy;
+    const box = { x1: end ? tx - w + 0.6 : tx - 0.6, y1: ty - fs * 0.86, x2: end ? tx + 0.6 : tx + w - 0.6, y2: ty - fs * 0.86 + h };
+    return { tx, ty, end, box };
+  };
+  const up = -fs * 0.45, down = fs * 1.2;
+  const dys = prefer.below ? [down, up, down + h, up - h, down + 2 * h, up - 2 * h] : [up, down, up - h, down + h, up - 2 * h, down + 2 * h];
+  const cands = [prefer.end, !prefer.end].flatMap((e) => dys.map((dy) => spot(e, dy)));
+  const inside = (b: Box) => b.x1 >= view.x1 && b.x2 <= view.x2 && b.y1 >= view.y1 && b.y2 <= view.y2;
+  return cands.find((c) => inside(c.box) && !avoid.some((a) => hits(a, c.box))) ?? cands.find((c) => inside(c.box)) ?? cands[0];
+}
