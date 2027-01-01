@@ -8,7 +8,7 @@ const norms = normsJson as unknown as Norms;
 const GROUPS = ["Central Defender", "Full Back", "Midfield", "Wide Attacker", "Center Forward"] as const;
 
 function Stat({ n, t }: { n: string; t: string }) {
-  return <div className="py-3"><p className="num text-[40px] text-grass">{n}</p><p className="mt-1 text-[15px] text-muted">{t}</p></div>;
+  return <div className="border-t border-white/30 py-4"><p className="num text-[44px] text-white">{n}</p><p className="mt-1 text-[15px] text-chalk-dim">{t}</p></div>;
 }
 
 export default function Method() {
@@ -34,7 +34,7 @@ export default function Method() {
       </ol>
 
       <h2 className="mt-10 border-t-2 border-grass pt-5 text-[24px]">Validation</h2>
-      <div className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+      <div className="mt-4 grid gap-x-8 bg-grass px-5 py-3 sm:grid-cols-2">
         <Stat n={`r = ${v.vsSkillCornerSeason.dist.r}`} t={`Our distance per minute vs SkillCorner's own season aggregates for the same ${v.vsSkillCornerSeason.players} players (different processing, whole season). High-speed r = ${v.vsSkillCornerSeason.hi.r}, sprint r = ${v.vsSkillCornerSeason.spr.r}.`} />
         <Stat n={`${Math.round((v.vsSkillCornerSeason.dist.medianRatio - 1) * 100)}% / ${Math.round((v.vsSkillCornerSeason.hi.medianRatio - 1) * 100)}% higher`} t="Our distance and high-speed totals run higher than SkillCorner's, likely because rates are taken over tracked seconds, smoothing differs and our threshold is 19.8 rather than 20 km/h. Treat absolute numbers as specific to this pipeline." />
         <Stat n={`R² ${v.powerlawR2Median}`} t={`Median fit of the power law to a player-match's distance curve (10th percentile ${v.powerlawR2P10}). Leaving the 4-minute window out and predicting it from the rest misses by ${v.predict4minMAPE}% on average.`} />
