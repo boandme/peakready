@@ -196,7 +196,7 @@ export default function Check() {
                   label={`Pitch drawn to scale. ${PM[pm]} in the hardest ${pw} minutes: the ${POS} worst case is ${m0(pGap.target)} m; this session ${pGap.session === null ? "has no value" : `${lower ? "at least " : ""}${m0(pGap.session)} m`}.`}
                   runs={[
                     { metres: pGap.target, color: "#ffffff", width: 1.5, offset: 0, label: `Target ${m0(pGap.target)} m` },
-                    ...(pGap.session !== null ? [{ metres: pGap.session, color: "#ff7a1a", width: 1.5, offset: 1.9, label: `Session ${lower ? "≥ " : ""}${m0(pGap.session)} m`, labelColor: "#ffb27a" }] : []),
+                    ...(pGap.session !== null ? [{ metres: pGap.session, color: "#ff7a1a", width: 1.5, offset: 1.9, label: `Session ${lower ? "≥ " : ""}${m0(pGap.session)} m`, labelColor: "#ffb27a", below: true }] : []),
                   ]} />
                 <p className="mx-auto max-w-5xl py-2 text-center text-[14px] text-white">White: the {POS} worst case. Orange: this session. Lines are distances to scale, laid in lengths of a 105 m pitch, not the routes run. Tap a position to compare with it instead.</p>
               </div>

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { lanes, PITCH, SPOTS } from "@/lib/pitch";
 
-export type Run = { metres: number; color: string; width: number; offset: number; label?: string; labelColor?: string };
+export type Run = { metres: number; color: string; width: number; offset: number; label?: string; labelColor?: string; below?: boolean };
 
 const M = 5; // run-off around the lines, metres
 const GROUPS = ["Central Defender", "Full Back", "Midfield", "Wide Attacker", "Center Forward"];
@@ -71,21 +71,6 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
             });
           })}
         </g>
-        {/* where each run ends */}
-        {runs.map((r, j) => {
-          const ls = lanes(r.metres, r.offset);
-          const last = ls[ls.length - 1];
-          if (!last) return null;
-          const [X, Y] = P(last.x2, last.y);
-          const fwd = last.x2 > last.x1;
-          const anchorEnd = up ? X > PITCH.W / 2 : !fwd;
-          return (
-            <g key={`end-${drawKey}-${j}`} className="len-end" style={{ animationDelay: `${0.16 * (r.metres / PITCH.L)}s` }}>
-              <circle cx={X} cy={Y} r={1.1} fill={r.color} stroke="#0f3a1d" strokeWidth={0.3} />
-              {r.label && <text x={X + (anchorEnd ? -1.8 : 1.8)} y={Y + (up ? -1.6 : 1.1)} textAnchor={anchorEnd ? "end" : "start"} fontSize={up ? 3.4 : 3} fontWeight={800} fill={r.labelColor ?? "#fff"} stroke="#0f3a1d" strokeWidth={0.7} paintOrder="stroke" style={{ fontFamily: "var(--font-num)" }}>{r.label}</text>}
-            </g>
-          );
-        })}
         {/* the second player of a pair, drawn only */}
         {GROUPS.map((g) => {
           const s = SPOTS[g];
@@ -108,6 +93,24 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
           })}
         </div>
       )}
+      {/* run ends sit above the position buttons so a label is never hidden */}
+      <svg viewBox={`${-M} ${-M} ${vbW} ${vbH}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+        {/* where each run ends */}
+        {runs.map((r, j) => {
+          const ls = lanes(r.metres, r.offset);
+          const last = ls[ls.length - 1];
+          if (!last) return null;
+          const [X, Y] = P(last.x2, last.y);
+          const fwd = last.x2 > last.x1;
+          const anchorEnd = up ? X > PITCH.W / 2 : !fwd;
+          return (
+            <g key={`end-${drawKey}-${j}`} className="len-end" style={{ animationDelay: `${0.16 * (r.metres / PITCH.L)}s` }}>
+              <circle cx={X} cy={Y} r={1.1} fill={r.color} stroke="#0f3a1d" strokeWidth={0.3} />
+              {r.label && <text x={X + (anchorEnd ? -1.8 : 1.8)} y={Y + (up ? (r.below ? 4.4 : -1.6) : r.below ? 3.6 : -1.4)} textAnchor={anchorEnd ? "end" : "start"} fontSize={up ? 3.4 : 3} fontWeight={800} fill={r.labelColor ?? "#fff"} stroke="#0f3a1d" strokeWidth={0.9} paintOrder="stroke" style={{ fontFamily: "var(--font-num)" }}>{r.label}</text>}
+            </g>
+          );
+        })}
+      </svg>
     </div>
   );
 }
