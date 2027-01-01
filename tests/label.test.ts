@@ -23,3 +23,14 @@ describe("run-end labels", () => {
     expect(edge.box.x2).toBeLessThanOrEqual(view.x2);
   });
 });
+
+describe("run-end labels and lines", () => {
+  it("steps off a drawn line when there is room, but never onto a button", () => {
+    const line: Box = { x1: 0, y1: 47, x2: 60, y2: 48.5 };
+    const a = placeLabel(8, 50, 16, 3.4, { end: false, below: false }, [], view, [line]);
+    expect(hits(a.box, line)).toBe(false);
+    const btn: Box = { x1: 0, y1: 30, x2: 73, y2: 70 };
+    const b = placeLabel(8, 50, 16, 3.4, { end: false, below: false }, [btn], view, [{ x1: 0, y1: 0, x2: 73, y2: 110 }]);
+    expect(hits(b.box, btn)).toBe(false);
+  });
+});

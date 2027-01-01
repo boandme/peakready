@@ -56,6 +56,11 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
     document.fonts?.ready.then(measure);
     return () => ro.disconnect();
   }, [onPick, group, up, vbW]);
+  // every drawn length, as thin boxes in drawing units, so a label does not sit on a line
+  const laneBoxes: Box[] = runs.flatMap((r) => lanes(r.metres, r.offset).map((l) => {
+    const a = P(Math.min(l.x1, l.x2), l.y - r.width / 2), b = P(Math.max(l.x1, l.x2), l.y + r.width / 2);
+    return { x1: Math.min(a[0], b[0]), y1: Math.min(a[1], b[1]), x2: Math.max(a[0], b[0]), y2: Math.max(a[1], b[1]) };
+  }));
   const placed: Box[] = [];
   return (
     <div ref={wrap} className="relative mx-auto" style={{ width: `min(100%, (${maxH}) * ${vbW / vbH})` }}>
@@ -131,11 +136,15 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
               {r.label && (() => {
                 const fs = up ? 3.4 : 3;
                 const w = r.label.length * fs * 0.4 + 1.2; // condensed figures: about half an em a character
-                const at = placeLabel(X, Y, w, fs, { end: anchorEnd, below: !!r.below }, [...btns, ...placed], { x1: -M, y1: -M, x2: vbW - M, y2: vbH - M });
+                const at = placeLabel(X, Y, w, fs, { end: anchorEnd, below: !!r.below }, [...btns, ...placed], { x1: -M, y1: -M, x2: vbW - M, y2: vbH - M }, laneBoxes);
                 placed.push(at.box);
                 const { tx, ty } = at;
                 return (
                   <g>
+                    {/* a label moved clear of a button keeps a thin leader to its dot */}
+                    {(Y < at.box.y1 - 0.5 || Y > at.box.y2 + 0.5) && (
+                      <path d={`M${X} ${Y}L${at.end ? at.box.x2 : at.box.x1} ${Y < at.box.y1 ? at.box.y1 : at.box.y2}`} stroke={r.labelColor ?? "#fff"} strokeWidth={0.3} />
+                    )}
                     {/* a chip behind the label, so it reads over lines and grass alike */}
                     <rect x={at.box.x1} y={at.box.y1} width={w} height={fs * 1.12} fill="#0f3a1d" opacity={0.95} />
                     <text x={tx} y={ty} textAnchor={at.end ? "end" : "start"} fontSize={fs} fontWeight={800} fill={r.labelColor ?? "#fff"} style={{ fontFamily: "var(--font-num)" }}>{r.label}</text>
