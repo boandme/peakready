@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import normsJson from "@/data/norms.json";
 import { peak, type Norms, type Pcts } from "@/lib/mdp";
 import { loadMatch, type MatchFile } from "@/lib/series";
-import { SpeedChart, type Highlight } from "@/components/SpeedChart";
+import { TimeStrip, type Highlight } from "@/components/TimeStrip";
 
 const norms = normsJson as unknown as Norms;
 type IndexMatch = { id: number; home: string; away: string; date: string; score: [number, number]; players: { id: number; short: string; name: string; group: string; team: string; minutes: number; det: number }[] };
@@ -79,56 +79,63 @@ export default function Explorer() {
     router.push("/check");
   };
 
+  const SUM = summary as unknown as { dist: number; hsr: number; spr: number; top: number; tracked: number } | undefined;
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-4xl font-bold">Match explorer</h1>
-      <p className="mt-2 max-w-3xl text-muted">Every outfield player in the {idx.length || 20} matches: speed through the match, their hardest windows, and how much of it the broadcast camera actually saw.</p>
-      {err && <p className="mt-4 bg-bad-soft px-4 py-3 text-bad" role="alert">{err}</p>}
-      <div className="card mt-6 grid gap-4 p-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="m" className="text-[15px] font-semibold">Match</label>
-          <select id="m" value={matchId ?? ""} onChange={(e) => setMatchId(Number(e.target.value))} className="field mt-1 w-full">
-            {idx.map((m) => <option key={m.id} value={m.id}>{new Date(m.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {m.home} {m.score[0]}–{m.score[1]} {m.away}</option>)}
-          </select>
+    <div>
+      <section aria-labelledby="ex-h" className="bg-grass-deep px-4 pb-5 pt-5 text-white sm:px-6">
+        <h1 id="ex-h" className="text-[30px] sm:text-[40px]">Match explorer</h1>
+        <p className="mt-1 max-w-3xl text-[16px] text-chalk-dim">Every outfield player in the {idx.length || 20} matches: speed through the match, their hardest windows, and how much of it the broadcast camera actually saw.</p>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div>
+            <label htmlFor="m" className="font-semibold">Match</label>
+            <select id="m" value={matchId ?? ""} onChange={(e) => setMatchId(Number(e.target.value))} className="field mt-1 w-full text-ink">
+              {idx.map((m) => <option key={m.id} value={m.id}>{new Date(m.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {m.home} {m.score[0]}–{m.score[1]} {m.away}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="p" className="font-semibold">Player</label>
+            <select id="p" value={playerId ?? ""} onChange={(e) => setPlayerId(Number(e.target.value))} className="field mt-1 w-full text-ink">
+              {match?.players.filter((p) => p.group !== "Other").sort((a, b) => a.team.localeCompare(b.team) || b.minutes - a.minutes).map((p) => <option key={p.id} value={p.id}>{p.team} · {p.name} ({p.acr}, {Math.round(p.minutes)} min)</option>)}
+            </select>
+          </div>
         </div>
-        <div>
-          <label htmlFor="p" className="text-[15px] font-semibold">Player</label>
-          <select id="p" value={playerId ?? ""} onChange={(e) => setPlayerId(Number(e.target.value))} className="field mt-1 w-full">
-            {match?.players.filter((p) => p.group !== "Other").sort((a, b) => a.team.localeCompare(b.team) || b.minutes - a.minutes).map((p) => <option key={p.id} value={p.id}>{p.team} · {p.name} ({p.acr}, {Math.round(p.minutes)} min)</option>)}
-          </select>
-        </div>
-      </div>
+      </section>
+      {err && <p className="mx-4 mt-4 bg-bad-soft px-4 py-3 text-bad sm:mx-6" role="alert">{err}</p>}
+      {!player && !err && <p className="px-4 py-10 text-muted sm:px-6">Loading the match…</p>}
 
-      {player && view && summary && (
-        <div className="mt-5 space-y-5">
-          <section className="card p-4 sm:p-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-2xl font-semibold">{player.name} <span className="text-base font-normal text-muted">{player.group} · {player.team}</span></h2>
-              <button className="btn btn-ghost" onClick={sendToCheck}>Use as a session in the readiness check</button>
+      {player && view && summary && SUM && (
+        <>
+          <section aria-labelledby="pl-h">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/25 bg-grass px-4 pt-4 text-white sm:px-6">
+              <h2 id="pl-h" className="text-[24px] sm:text-[30px]">{player.name} <span className="text-[17px] font-semibold text-chalk-dim" style={{ fontStretch: "100%" }}>{player.group} · {player.team}</span></h2>
+              <button className="btn btn-bib" onClick={sendToCheck}>Use as a session in the readiness check</button>
             </div>
-            <SpeedChart segs={view.segs} highlights={view.highlights} total={view.total} start={view.segs[0]?.offset ?? 0} />
+            <TimeStrip key={`${mi?.id}-${player.id}`} segs={view.segs} highlights={view.highlights} total={view.total} start={view.segs[0]?.offset ?? 0} />
           </section>
-          <dl className="card grid grid-cols-2 lg:grid-cols-4">
-            {[
-              ["Distance", `${(summary as unknown as { dist: number }).dist.toLocaleString()} m`, `${Math.round(player.minutes)} minute${Math.round(player.minutes) === 1 ? "" : "s"} played`],
-              ["High-speed running", `${(summary as unknown as { hsr: number }).hsr} m`, `sprinting ${(summary as unknown as { spr: number }).spr} m`],
-              ["Top speed", `${(summary as unknown as { top: number }).top} km/h`, "1-second mean, broadcast tracking"],
-              ["On camera", `${Math.round(summary.det * 100)}%`, "of frames; the rest are extrapolated"],
-            ].map(([a, b, c], i) => <div key={a} className={`border-ink/15 p-4 ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}><dt className="text-[15px] text-muted">{a}</dt><dd className="text-2xl font-bold tabular">{b}</dd><dd className="text-[14px] text-muted">{c}</dd></div>)}
-          </dl>
-          {g && (
-            <section className="card p-4 text-[15px]">
-              <h2 className="text-lg font-semibold">Hardest windows against {player.group.toLowerCase()} norms</h2>
-              <ul className="mt-2 space-y-1 tabular">
-                {view.d3 && <li>3-minute distance peak: <strong>{view.d3.value.toFixed(1)} m/min</strong>, {pctRank(view.d3.value, g.metrics.dist["3"])} (worst case {g.metrics.dist["3"].p90.toFixed(1)}).</li>}
-                {view.h3 && <li>3-minute high-speed peak: <strong>{view.h3.value.toFixed(1)} m/min</strong>, {pctRank(view.h3.value, g.metrics.hsr["3"])} (worst case {g.metrics.hsr["3"].p90.toFixed(1)}).</li>}
-                {view.h1 && <li>1-minute high-speed peak: <strong>{view.h1.value.toFixed(1)} m/min</strong>, {pctRank(view.h1.value, g.metrics.hsr["1"])} (worst case {g.metrics.hsr["1"].p90.toFixed(1)}).</li>}
-              </ul>
-              <p className="mt-2 text-[15px] text-muted">Percentiles rank this match&apos;s hardest window among {player.group.toLowerCase()} player-matches with 60+ tracked minutes. Worst case is the 90th percentile: only 1 in 10 of those matches asked more.</p>
-              {(summary as unknown as { tracked: number }).tracked < 60 && <p className="mt-2 text-[15px] text-muted">Under 60 tracked minutes, so this match is not part of the norms.</p>}
-            </section>
-          )}
-        </div>
+
+          <div className="px-4 py-8 sm:px-6">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-6 xl:grid-cols-4">
+              {[
+                ["Distance", `${SUM.dist.toLocaleString()} m`, `${Math.round(player.minutes)} minute${Math.round(player.minutes) === 1 ? "" : "s"} played`],
+                ["High-speed running", `${SUM.hsr} m`, `sprinting ${SUM.spr} m`],
+                ["Top speed", `${SUM.top} km/h`, "1-second mean, broadcast tracking"],
+                ["On camera", `${Math.round(summary.det * 100)}%`, "of frames; the rest are extrapolated"],
+              ].map(([a, b, c], i) => <div key={a} className={`flex flex-col pr-6 xl:pl-6 ${i ? "xl:border-l-2 xl:border-grass" : "xl:pl-0"}`}><dt className="order-2 mt-1 font-semibold">{a}</dt><dd className="num order-1 text-[38px] text-grass sm:text-[52px]">{b}</dd><dd className="order-3 text-[15px] text-muted">{c}</dd></div>)}
+            </dl>
+            {g && (
+              <section className="mt-10 border-t-2 border-grass pt-5">
+                <h2 className="text-[22px]">Hardest windows against {player.group.toLowerCase()} norms</h2>
+                <ul className="mt-3 space-y-2 text-[16px] tabular">
+                  {view.d3 && <li>3-minute distance peak: <strong className="fig text-[21px]">{view.d3.value.toFixed(1)} m/min</strong>, {pctRank(view.d3.value, g.metrics.dist["3"])} (worst case {g.metrics.dist["3"].p90.toFixed(1)}).</li>}
+                  {view.h3 && <li>3-minute high-speed peak: <strong className="fig text-[21px]">{view.h3.value.toFixed(1)} m/min</strong>, {pctRank(view.h3.value, g.metrics.hsr["3"])} (worst case {g.metrics.hsr["3"].p90.toFixed(1)}).</li>}
+                  {view.h1 && <li>1-minute high-speed peak: <strong className="fig text-[21px]">{view.h1.value.toFixed(1)} m/min</strong>, {pctRank(view.h1.value, g.metrics.hsr["1"])} (worst case {g.metrics.hsr["1"].p90.toFixed(1)}).</li>}
+                </ul>
+                <p className="mt-3 text-[15px] text-muted">Percentiles rank this match&apos;s hardest window among {player.group.toLowerCase()} player-matches with 60+ tracked minutes. Worst case is the 90th percentile: only 1 in 10 of those matches asked more.</p>
+                {SUM.tracked < 60 && <p className="mt-2 text-[15px] text-muted">Under 60 tracked minutes, so this match is not part of the norms.</p>}
+              </section>
+            )}
+          </div>
+        </>
       )}
     </div>
   );
