@@ -47,9 +47,9 @@ export default function Demands() {
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="sm:hidden"><label htmlFor="dpos" className="sr-only">Position</label>
             <select id="dpos" value={group} onChange={(e) => setGroup(e.target.value)} className="field w-full text-ink">{GROUPS.map((x) => <option key={x}>{x}</option>)}</select></div>
-          <div className="seg-chalk max-sm:hidden" role="group" aria-label="Position">
+          <div className="max-sm:hidden"><div className="seg-chalk" role="group" aria-label="Position">
             {GROUPS.map((x) => <button key={x} aria-pressed={x === group} onClick={() => setGroup(x)}>{x}</button>)}
-          </div>
+          </div></div>
           <div className="seg-chalk" role="group" aria-label="Metric">
             {METRICS.map((m) => <button key={m} aria-pressed={m === metric} onClick={() => setMetric(m)}>{METRIC_LABEL[m].split(" (")[0]}</button>)}
           </div>

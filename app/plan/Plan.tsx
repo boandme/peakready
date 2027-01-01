@@ -4,6 +4,9 @@ import Link from "next/link";
 import validation from "@/data/validation.json";
 import { BASE_PATH } from "@/lib/api-client";
 import { METRIC_LABEL, type Metric } from "@/lib/mdp";
+import { Pitch } from "@/components/Pitch";
+import { Clock } from "@/components/Clock";
+import { lengthsPhrase } from "@/lib/pitch";
 import { METRICS, WINDOWS, drillTotal, target, trust, type IndexMatch, type Target } from "@/lib/plan";
 
 const V = validation as unknown as {
@@ -65,27 +68,40 @@ export default function Plan() {
   const hsr = rows?.find((r) => r.m === "hsr");
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 print:py-0 print:text-[13px]">
-      <div className="no-print">
-        <h1 className="text-4xl font-bold">Plan the next session</h1>
-        <p className="mt-2 max-w-3xl text-muted">Pick the position and the length of the hardest drill you plan to run. PeakReady turns the match data into what that drill must hold, how sure the target is, and whether one session is enough to tell.</p>
-        <div className="mt-6 flex flex-col gap-3">
-          <div className="seg self-start" role="group" aria-label="Position">
-            {GROUPS.map((x) => <button key={x} aria-pressed={x === group} onClick={() => setGroup(x)}>{x}</button>)}
+    <div className="print:text-[13px]">
+      <section aria-labelledby="plan-h" className="no-print bg-grass-deep px-4 pb-5 pt-5 text-white sm:px-6">
+        <h1 id="plan-h" className="text-[30px] sm:text-[40px]">Plan the next session</h1>
+        <p className="mt-1 max-w-3xl text-[16px] text-chalk-dim">Pick the position and the length of the hardest drill you plan to run. PeakReady turns the match data into what that drill must hold, how sure the target is, and whether one session is enough to tell.</p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-[auto_minmax(16rem,28rem)] lg:items-end">
+          <div>
+            <div className="sm:hidden"><label htmlFor="ppos" className="font-semibold">Position</label>
+              <select id="ppos" value={group} onChange={(e) => setGroup(e.target.value)} className="field mt-1 w-full text-ink">{GROUPS.map((x) => <option key={x}>{x}</option>)}</select></div>
+            <div className="max-sm:hidden"><div className="seg-chalk" role="group" aria-label="Position">
+              {GROUPS.map((x) => <button key={x} aria-pressed={x === group} onClick={() => setGroup(x)}>{x}</button>)}
+            </div></div>
           </div>
-          <div className="seg self-start" role="group" aria-label="Drill length">
-            {WINDOWS.map((x) => <button key={x} aria-pressed={x === w} onClick={() => setW(x)}>{x} min</button>)}
-          </div>
+          <Clock id="drill" windows={WINDOWS} index={Math.max(0, WINDOWS.indexOf(w))} onChange={(i) => setW(WINDOWS[i])} label="Drill length" />
         </div>
-      </div>
+      </section>
 
-      {err && <p role="alert" className="mt-6 bg-bad-soft px-4 py-3 text-bad">{err}</p>}
-      {!rows && !err && <p className="mt-6 text-muted">Loading 20 matches of tracking data…</p>}
+      {err && <p role="alert" className="mx-4 mt-6 bg-bad-soft px-4 py-3 text-bad">{err}</p>}
+      {!rows && !err && <p className="px-4 py-8 text-muted sm:px-6">Loading 20 matches of tracking data…</p>}
       {rows && hsr && (
         <>
-          <section className="card mt-6 p-5 print:mt-0" aria-labelledby="find-h">
+          <section aria-label="The drill on the pitch" className="no-print grid items-center gap-x-8 gap-y-4 bg-grass px-2 py-4 text-white sm:px-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <Pitch group={group === "All outfield" ? undefined : group} onPick={setGroup} drawKey={`${group}-${w}`} maxH="min(60svh, 520px)"
+              label={`Pitch drawn to scale: hold at least ${show("hsr", drillTotal(hsr.t.p90, w))} above 19.8 km/h in ${w} minutes; the lower end for a first exposure is ${show("hsr", drillTotal(hsr.t.lo, w))}.`}
+              runs={[{ metres: drillTotal(hsr.t.p90, w), color: "#ffffff", width: 1.5, offset: 0, label: show("hsr", drillTotal(hsr.t.p90, w)) }, { metres: drillTotal(hsr.t.lo, w), color: "#a9d6b3", width: 0.9, offset: 1.75 }]} />
+            <div className="space-y-3 px-2">
+              <p className="num text-[72px]">{show("hsr", drillTotal(hsr.t.p90, w)).replace("\u00a0m", "")}<span className="text-[0.5em]"> m</span></p>
+              <p className="text-[18px] font-semibold">above 19.8 km/h in a {w}-minute drill for a {group === "All outfield" ? "outfield player" : group.toLowerCase()}: {lengthsPhrase(drillTotal(hsr.t.p90, w))} at high speed.</p>
+              <p className="text-[16px] text-chalk-dim">White: the worst-case target. Pale green: the lower end of its interval, {show("hsr", drillTotal(hsr.t.lo, w))}, for a first exposure. Distances to scale in lengths of a 105 m pitch, not the routes run.</p>
+            </div>
+          </section>
+          <div className="px-4 sm:px-6 print:px-0">
+          <section className="mt-8 border-t-2 border-grass pt-5 print:mt-0" aria-labelledby="find-h">
             <p className="text-[15px] font-semibold text-muted">{group} · {w}-minute drill · {hsr.t.n} player-matches from {hsr.t.players} players</p>
-            <h2 id="find-h" className="mt-1 text-3xl font-bold print:text-2xl">
+            <h2 id="find-h" className="mt-1 max-w-5xl text-[24px] sm:text-[30px] print:text-2xl">
               Hold at least <span className="fig">{show("hsr", drillTotal(hsr.t.p90, w))}</span> above 19.8 km/h in {w} minutes to match the hardest {w} minutes of 9 in 10 matches.
             </h2>
             <p className="mt-2 max-w-4xl text-[17px] print:text-[13px]">
@@ -93,9 +109,9 @@ export default function Plan() {
             </p>
           </section>
 
-          <section className="card mt-6 p-5 print:mt-2 print:[break-inside:auto]" aria-labelledby="tbl-h">
+          <section className="mt-8 border-t-2 border-grass pt-5 print:mt-2 print:[break-inside:auto]" aria-labelledby="tbl-h">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 id="tbl-h" className="text-xl font-semibold">What the drill must hold, metric by metric</h2>
+              <h2 id="tbl-h" className="text-[22px]">What the drill must hold, metric by metric</h2>
               <button className="btn btn-ghost no-print" onClick={() => window.print()}>Print session card</button>
             </div>
             <ul className="mt-3 border-t-2 border-ink sm:hidden">
@@ -125,14 +141,14 @@ export default function Plan() {
               </table>
             </div>
             <div className="print:hidden">
-            <h3 className="mt-6 text-lg font-semibold">How sure each target is</h3>
+            <h3 className="mt-6 text-[19px]">How sure each target is</h3>
             <p className="text-[15px] text-muted">Each metric as a share of its worst-case target. A short bar means the matches agree; a wide noise band means one session can land far from a player&apos;s true level.</p>
             <IntervalChart rows={rows.map(({ m, t, tr }) => ({ m, t, cv: tr.cv }))} />
             </div>
           </section>
 
-          <section className="card mt-6 p-5 print:mt-2 print:text-[12px]" aria-labelledby="fail-h">
-            <h2 id="fail-h" className="text-xl font-semibold">Where this fails</h2>
+          <section className="mb-10 mt-8 border-t-2 border-grass pt-5 print:mt-2 print:text-[12px]" aria-labelledby="fail-h">
+            <h2 id="fail-h" className="text-[22px]">Where this fails</h2>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[16px] print:space-y-0.5 print:text-[11px]">
               <li><strong>{hsr.t.players} {group === "All outfield" ? "outfield players" : `${group.toLowerCase()}s`}, one league.</strong> The targets come from {V.matches} A-League 2024/25 matches. A league with a different tempo, or a team that presses higher, needs its own numbers.{hsr.t.players < 20 ? " This position has few players, so its interval is wide: lean on the lower end." : ""}</li>
               <li><strong>Broadcast tracking.</strong> Cameras follow the ball, so a player is in shot for about {Math.round(V.detectedShareMedian * 100)}% of frames and the rest is estimated; at the hardest 3 minutes of high-speed running it is {Math.round(V.detectedAtPeak3minHSR * 100)}%. Off-camera seconds are much less often at high speed, partly because extrapolation smooths them, so high-speed and sprint targets may be underestimates: a drill that reaches them is not proof of more.</li>
@@ -141,6 +157,7 @@ export default function Plan() {
             </ul>
             <p className="mt-3 text-[15px] text-muted print:mt-1 print:text-[10px]">Interval: 1,000 bootstrap samples that resample players, not matches, so a player&apos;s several matches count once. Noise: within-player coefficient of variation from players with several full matches, measured on 3-minute windows (1-minute for sprinting) and applied to every drill length. Details on the <Link className="underline" href="/method">method page</Link>.</p>
           </section>
+          </div>
         </>
       )}
     </div>
