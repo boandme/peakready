@@ -23,7 +23,7 @@ export function useChartWidth(fallback = 720, min = 520) {
 export type Band = { p25: number; p50: number; p75: number; p90: number };
 type Props = { windows: number[]; band: Band[]; session?: (number | null)[]; unit: string; title: string; sessionLabel?: string; height?: number; lowerFrom?: number };
 
-const C = { band: "#d5d9df", typical: "#59636e", worst: "#111827", session: "#c2410c", grid: "#eceef1", text: "#4a5361" };
+const C = { band: "#d3e6d6", typical: "#3f6b4b", worst: "#0e1a12", session: "#b04a00", grid: "#e7ede8", text: "#46524a" };
 
 /** Peak rate vs window length: typical (median) with interquartile band, worst case (90th percentile), and an optional session. */
 export function CurveChart({ windows, band, session, unit, title, sessionLabel = "This session", height = 300, lowerFrom = Infinity }: Props) {
