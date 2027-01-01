@@ -246,7 +246,7 @@ export default function Check() {
           </section>
 
           {judged && byMetric.map(({ m, rows }) => (
-            <section key={m} className="grid min-w-0 gap-5 border-t-2 border-grass pt-5 xl:grid-cols-[1.25fr_1fr] xl:items-start">
+            <section key={m} className="grid min-w-0 gap-5 border-t-2 border-grass pt-5 xl:grid-cols-[1.25fr_1fr] xl:items-start print:block">
               <div className="min-w-0">
                 <h2 className="text-[22px]">{METRIC_LABEL[m]}</h2>
                 <div className="print:hidden"><CurveChart windows={res.windows} band={res.windows.map((w) => res.metrics[m][String(w)])} session={rep.curve[m]} lowerFrom={rep.lowerFrom[m]} unit="m/min" title={`${METRIC_LABEL[m]}: session against ${res.group} match peaks`} height={250} /></div>

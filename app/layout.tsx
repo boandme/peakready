@@ -33,14 +33,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen bg-paper">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 z-50 bg-white px-3 py-2">Skip to content</a>
         <div className="shell md:grid md:grid-cols-[14rem_minmax(0,1fr)]">
-          <nav aria-label="Main" className="hidden bg-grass-deep md:sticky md:top-0 md:flex md:h-screen md:flex-col md:overflow-y-auto">
+          <nav aria-label="Main" className="hidden bg-grass-deep print:!hidden md:sticky md:top-0 md:flex md:h-screen md:flex-col md:overflow-y-auto">
             <Link href="/" className="flex items-center gap-3 px-4 pb-3 pt-5 text-white" aria-label="PeakReady home"><Logo /><span className="wide text-[19px]">PeakReady</span></Link>
             <p className="px-4 text-[13.5px] leading-snug text-chalk-dim">Return-to-play running targets from real matches</p>
             <Rail />
             <Credit className="mt-auto border-t border-white/25 px-4 py-5" />
           </nav>
           <div className="min-w-0">
-            <header className="flex items-center gap-3 bg-grass-deep px-4 py-2.5 md:hidden">
+            <header className="flex items-center gap-3 bg-grass-deep px-4 py-2.5 md:hidden print:hidden">
               <Link href="/" className="flex items-center gap-3 text-white" aria-label="PeakReady home"><Logo size={26} /><span className="wide text-[17px]">PeakReady</span></Link>
             </header>
             <main id="main" className="pb-20 md:pb-0">{children}</main>
