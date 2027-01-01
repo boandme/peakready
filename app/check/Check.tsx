@@ -74,7 +74,13 @@ export default function Check() {
   // after "Check session" the result can start below the fold on a phone: move focus (and the view) to its heading
   const resH = useRef<HTMLHeadingElement>(null);
   const [toResult, setToResult] = useState(0);
-  useEffect(() => { if (toResult && res) { resH.current?.scrollIntoView({ block: "start" }); resH.current?.focus({ preventScroll: true }); } }, [toResult, res]);
+  const ansRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!toResult || !res) return;
+    // the answer strip above the pitch when there is one, else the written result
+    const t = ansRef.current ?? resH.current;
+    t?.scrollIntoView({ block: "start" }); t?.focus({ preventScroll: true });
+  }, [toResult, res]);
 
   const run = async (o: { example?: Example; group?: string } = {}) => {
     setErr(null); setBusy(true);
@@ -191,8 +197,14 @@ export default function Check() {
         <div aria-live="polite">
           {judged && pGap && (
             <section aria-label="The session on the pitch" className="print:hidden">
+              <div ref={ansRef} tabIndex={-1} className="scroll-mt-2 border-b-2 border-white/25 bg-grass-deep px-4 pb-3 pt-1 text-white focus:outline-none sm:px-6">
+                <p className="flex flex-wrap items-end gap-x-4 gap-y-0">
+                  <span className="num text-[56px] leading-none sm:text-[80px]">{pGap.short === null ? "–" : pGap.short <= 0.5 ? "Reached" : <>{m0(pGap.short)}<span className="text-[0.5em]"> m</span></>}</span>
+                  <span className="pb-1 text-[18px] font-semibold leading-snug sm:text-[20px]">{pGap.short !== null && pGap.short > 0.5 ? "short of the worst case" : ""} in the hardest {pw === 1 ? "minute" : `${pw} minutes`} ({PM[pm].toLowerCase()})</span>
+                </p>
+              </div>
               <div className="bg-grass px-2 pt-3 sm:px-4">
-                <Pitch group={res.group} onPick={pick} drawKey={`${label}-${res.group}-${pm}-${pw}`} maxH={up ? "calc(100svh - 300px)" : "calc(100svh - 250px)"}
+                <Pitch group={res.group} onPick={pick} drawKey={`${label}-${res.group}-${pm}-${pw}`} maxH={up ? "calc(100svh - 380px)" : "calc(100svh - 340px)"}
                   label={`Pitch drawn to scale. ${PM[pm]} in the hardest ${pw} minutes: the ${POS} worst case is ${m0(pGap.target)} m; this session ${pGap.session === null ? "has no value" : `${lower ? "at least " : ""}${m0(pGap.session)} m`}.`}
                   runs={[
                     { metres: pGap.target, color: "#ffffff", width: 1.5, offset: 0, label: `Target ${m0(pGap.target)} m` },
@@ -202,11 +214,7 @@ export default function Check() {
               </div>
               <div className="grid gap-x-10 gap-y-4 bg-grass-deep px-4 py-5 text-white sm:px-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
                 <div>
-                  <p className="flex flex-wrap items-end gap-x-4 gap-y-1">
-                    <span className="num text-[64px] sm:text-[88px]">{pGap.short === null ? "–" : pGap.short <= 0.5 ? "Reached" : <>{m0(pGap.short)}<span className="text-[0.5em]"> m</span></>}</span>
-                    <span className="pb-2 text-[19px] font-semibold leading-snug">{pGap.short !== null && pGap.short > 0.5 ? "short of the worst case" : ""} in the hardest {pw === 1 ? "minute" : `${pw} minutes`} ({PM[pm].toLowerCase()})</span>
-                  </p>
-                  <p className="mt-2 text-[17px]">This session: <strong className="fig text-[20px]">{pGap.session === null ? "not enough data" : `${lower ? "at least " : ""}${m0(pGap.session)} m`}</strong>. {res.group} worst case: <strong className="fig text-[20px]">{m0(pGap.target)} m</strong>. {lower && pGap.short !== null && pGap.short > 0.5 ? "A lower bound because of tracking gaps, so the real gap may be smaller." : pGap.short !== null ? `The gap is ${pGap.words.replace(/^\d+ m short: /, "")}.` : ""}</p>
+                  <p className="text-[17px]">This session: <strong className="fig text-[20px]">{pGap.session === null ? "not enough data" : `${lower ? "at least " : ""}${m0(pGap.session)} m`}</strong>. {res.group} worst case: <strong className="fig text-[20px]">{m0(pGap.target)} m</strong>. {lower && pGap.short !== null && pGap.short > 0.5 ? "A lower bound because of tracking gaps, so the real gap may be smaller." : pGap.short !== null ? `The gap is ${pGap.words.replace(/^\d+ m short: /, "")}.` : ""}</p>
                 </div>
                 <div className="space-y-4">
                   <Clock id="pclock" windows={res.windows} index={pwi} onChange={setPwi} label="Window on the pitch" />
