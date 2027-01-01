@@ -106,7 +106,17 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
           return (
             <g key={`end-${drawKey}-${j}`} className="len-end" style={{ animationDelay: `${0.16 * (r.metres / PITCH.L)}s` }}>
               <circle cx={X} cy={Y} r={1.1} fill={r.color} stroke="#0f3a1d" strokeWidth={0.3} />
-              {r.label && <text x={X + (anchorEnd ? -1.8 : 1.8)} y={Y + (up ? (r.below ? 4.4 : -1.6) : r.below ? 3.6 : -1.4)} textAnchor={anchorEnd ? "end" : "start"} fontSize={up ? 3.4 : 3} fontWeight={800} fill={r.labelColor ?? "#fff"} stroke="#0f3a1d" strokeWidth={0.9} paintOrder="stroke" style={{ fontFamily: "var(--font-num)" }}>{r.label}</text>}
+              {r.label && (() => {
+                const fs = up ? 3.4 : 3, tx = X + (anchorEnd ? -1.8 : 1.8), ty = Y + (up ? (r.below ? 4.4 : -1.6) : r.below ? 3.6 : -1.4);
+                const w = r.label.length * fs * 0.4 + 1.2; // condensed figures: about half an em a character
+                return (
+                  <g>
+                    {/* a chip behind the label, so it reads over lines and buttons alike */}
+                    <rect x={anchorEnd ? tx - w + 0.6 : tx - 0.6} y={ty - fs * 0.86} width={w} height={fs * 1.12} fill="#0f3a1d" opacity={0.95} />
+                    <text x={tx} y={ty} textAnchor={anchorEnd ? "end" : "start"} fontSize={fs} fontWeight={800} fill={r.labelColor ?? "#fff"} style={{ fontFamily: "var(--font-num)" }}>{r.label}</text>
+                  </g>
+                );
+              })()}
             </g>
           );
         })}
