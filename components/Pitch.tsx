@@ -56,8 +56,11 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
     document.fonts?.ready.then(measure);
     return () => ro.disconnect();
   }, [onPick, group, up, vbW]);
+  // lengths are laid from the far touchline inward, away from where the position buttons stand, so a stretch of up to
+  // about eight lengths never runs under a button
+  const laid = (r: Run) => lanes(r.metres, r.offset).map((l) => ({ ...l, y: PITCH.W - l.y }));
   // every drawn length, as thin boxes in drawing units, so a label does not sit on a line
-  const laneBoxes: Box[] = runs.flatMap((r) => lanes(r.metres, r.offset).map((l) => {
+  const laneBoxes: Box[] = runs.flatMap((r) => laid(r).map((l) => {
     const a = P(Math.min(l.x1, l.x2), l.y - r.width / 2), b = P(Math.max(l.x1, l.x2), l.y + r.width / 2);
     return { x1: Math.min(a[0], b[0]), y1: Math.min(a[1], b[1]), x2: Math.max(a[0], b[0]), y2: Math.max(a[1], b[1]) };
   }));
@@ -87,10 +90,15 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
               </g>
             );
           })}
+          {/* the second player of a pair, drawn only, under the lengths so a line is never broken by a dot */}
+          {GROUPS.map((g) => {
+            const pr = SPOTS[g].pair;
+            return pr ? <circle key={g} cx={pr[0]} cy={pr[1]} r={1.4} fill={g === group ? "#ff7a1a" : "#fff"} opacity={0.9} /> : null;
+          })}
           {/* the distances, one length at a time */}
           {runs.map((r, j) => {
             let t = 0;
-            return lanes(r.metres, r.offset).map((l, k) => {
+            return laid(r).map((l, k) => {
               const dur = 0.16 * (l.len / PITCH.L);
               const el = <path key={`${drawKey}-${j}-${k}`} className="len" pathLength={1} d={`M${l.x1} ${l.y}H${l.x2}`} stroke={r.color} strokeWidth={r.width} strokeLinecap="butt" fill="none" style={{ animationDelay: `${t}s`, animationDuration: `${dur}s` }} />;
               t += dur;
@@ -98,13 +106,6 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
             });
           })}
         </g>
-        {/* the second player of a pair, drawn only */}
-        {GROUPS.map((g) => {
-          const s = SPOTS[g];
-          if (!s.pair) return null;
-          const [X, Y] = P(...s.pair);
-          return <circle key={g} cx={X} cy={Y} r={1.4} fill={g === group ? "#ff7a1a" : "#fff"} opacity={0.9} />;
-        })}
       </svg>
       {onPick && (
         <div role="group" aria-label="Position: choose one on the pitch">
@@ -124,7 +125,7 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
       <svg viewBox={`${-M} ${-M} ${vbW} ${vbH}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
         {/* where each run ends */}
         {runs.map((r, j) => {
-          const ls = lanes(r.metres, r.offset);
+          const ls = laid(r);
           const last = ls[ls.length - 1];
           if (!last) return null;
           const [X, Y] = P(last.x2, last.y);
