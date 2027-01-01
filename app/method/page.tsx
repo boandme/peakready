@@ -8,20 +8,23 @@ const norms = normsJson as unknown as Norms;
 const GROUPS = ["Central Defender", "Full Back", "Midfield", "Wide Attacker", "Center Forward"] as const;
 
 function Stat({ n, t }: { n: string; t: string }) {
-  return <div className="border-t-2 border-ink py-3"><p className="fig text-2xl text-ink">{n}</p><p className="mt-1 text-[15px] text-muted">{t}</p></div>;
+  return <div className="py-3"><p className="num text-[40px] text-grass">{n}</p><p className="mt-1 text-[15px] text-muted">{t}</p></div>;
 }
 
 export default function Method() {
   const late = v.lateDecline as Record<string, { n: number; first15: number; last15: number; change: number; hsrFirst15: number; hsrLast15: number }>;
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="text-4xl font-bold">Method and validation</h1>
-      <p className="mt-3 text-lg text-muted">Everything here can be rebuilt from the public data with two scripts in the repository. Numbers on this page are read from the pipeline&apos;s output, not typed in.</p>
+    <div>
+      <section className="bg-grass-deep px-4 pb-6 pt-5 text-white sm:px-6">
+        <h1 className="text-[30px] sm:text-[40px]">Method and validation</h1>
+        <p className="mt-2 max-w-3xl text-[17px] text-chalk-dim">Everything here can be rebuilt from the public data with two scripts in the repository. Numbers on this page are read from the pipeline&apos;s output, not typed in.</p>
+      </section>
+      <div className="max-w-4xl px-4 pb-12 sm:px-6">
 
-      <h2 className="mt-10 text-2xl font-bold">Data</h2>
+      <h2 className="mt-10 border-t-2 border-grass pt-5 text-[24px]">Data</h2>
       <p className="mt-2">SkillCorner Open Data (MIT licence): broadcast tracking at 10 frames per second for {v.matches} A-League 2024/25 matches, {v.playerMatches} player-match records. Positions are estimated from the TV picture; when a player is off screen SkillCorner extrapolates their position and marks the frame as not detected. The broadcast tracks a player for about {Math.round(v.trackedShareMedian * 100)}% of their time on the pitch (replays and close-ups cut away). The norms use outfield player-matches with at least {norms.minMinutes} tracked minutes, roughly 80 minutes played: <strong>{v.outfieldFull}</strong> from <strong>{v.players}</strong> players. Goalkeepers are excluded.</p>
 
-      <h2 className="mt-8 text-2xl font-bold">Pipeline</h2>
+      <h2 className="mt-10 border-t-2 border-grass pt-5 text-[24px]">Pipeline</h2>
       <ol className="mt-2 list-decimal space-y-2 pl-5">
         <li><strong>Speed.</strong> Positions are smoothed with a centred 0.5-second moving average inside each continuous run of frames, differentiated, smoothed again over 0.5 s and capped at 11 m/s. Each second keeps its mean speed and how many of its 10 frames were on camera.</li>
         <li><strong>Thresholds.</strong> High-speed running above 19.8 km/h (5.5 m/s), sprinting above 25.2 km/h (7.0 m/s), accelerations above 3 m/s² held for at least 0.5 s.</li>
@@ -30,7 +33,7 @@ export default function Method() {
         <li><strong>Readiness check.</strong> An uploaded session is resampled to 1-second mean speeds and run through the same peak-window code (TypeScript, tested against the Python output to 0.1 m/min).</li>
       </ol>
 
-      <h2 className="mt-10 text-2xl font-bold">Validation</h2>
+      <h2 className="mt-10 border-t-2 border-grass pt-5 text-[24px]">Validation</h2>
       <div className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2">
         <Stat n={`r = ${v.vsSkillCornerSeason.dist.r}`} t={`Our distance per minute vs SkillCorner's own season aggregates for the same ${v.vsSkillCornerSeason.players} players (different processing, whole season). High-speed r = ${v.vsSkillCornerSeason.hi.r}, sprint r = ${v.vsSkillCornerSeason.spr.r}.`} />
         <Stat n={`${Math.round((v.vsSkillCornerSeason.dist.medianRatio - 1) * 100)}% / ${Math.round((v.vsSkillCornerSeason.hi.medianRatio - 1) * 100)}% higher`} t="Our distance and high-speed totals run higher than SkillCorner's, likely because rates are taken over tracked seconds, smoothing differs and our threshold is 19.8 rather than 20 km/h. Treat absolute numbers as specific to this pipeline." />
@@ -38,7 +41,7 @@ export default function Method() {
         <Stat n={`${v.reliability.hsr_3.withinCV}% vs ${v.reliability.hsr_3.betweenCV}%`} t={`Same player, different matches: variation in the 3-minute high-speed peak (${v.reliability.hsr_3.players} players with 2+ matches) against variation between players. For 3-minute distance: ${v.reliability.dist_3.withinCV}% vs ${v.reliability.dist_3.betweenCV}%.`} />
       </div>
 
-      <h2 className="mt-10 text-2xl font-bold">Where it does badly</h2>
+      <h2 className="mt-10 border-t-2 border-grass pt-5 text-[24px]">Where it does badly</h2>
       <ul className="mt-2 list-disc space-y-2 pl-5">
         <li><strong>Sprint peaks are noisy.</strong> A player&apos;s 1-minute sprint peak varies {v.reliability.spr_1.withinCV}% from match to match, almost as much as it varies between players ({v.reliability.spr_1.betweenCV}%). One match says little about a player&apos;s sprint ceiling; use the position range.</li>
         <li><strong>The camera misses players.</strong> The median player is on screen for {Math.round(v.detectedShareMedian * 100)}% of their time on the pitch; the {Math.round(v.trackedShareMedian * 100)}% tracked above includes the extrapolated frames. Off-camera seconds are far less often at high speed ({v.hsrShareExtrapolated}% of seconds) than on-camera seconds ({v.hsrShareDetected}%). Part of that is real (off-camera players are usually away from the ball) and part is likely extrapolation smoothing, so high-speed peaks may be underestimated.</li>
@@ -48,7 +51,7 @@ export default function Method() {
         <li><strong>No injury outcomes.</strong> The data has no injury records, so PeakReady makes no injury-risk predictions. It gives exposure targets.</li>
       </ul>
 
-      <h2 className="mt-10 text-2xl font-bold">Also in the data: the last 15 minutes</h2>
+      <h2 className="mt-10 border-t-2 border-grass pt-5 text-[24px]">Also in the data: the last 15 minutes</h2>
       <p className="mt-2">Players who played both full halves, distance and high-speed running per minute in the first 15 minutes against the last 15 of regular time:</p>
       <table className="mt-3 w-full text-left text-[15px] tabular">
         <caption className="sr-only">First 15 vs last 15 minutes</caption>
@@ -57,20 +60,21 @@ export default function Method() {
       </table>
       <p className="mt-2 text-[15px] text-muted">Late-match output also reflects game state and tactics, not only fatigue. For return to play it means the worst-case targets should be met again late in a long session, not only when fresh.</p>
 
-      <h2 className="mt-10 text-2xl font-bold">Reproduce</h2>
+      <h2 className="mt-10 border-t-2 border-grass pt-5 text-[24px]">Reproduce</h2>
       {/* wrapped lines get a hanging indent, so a continuation never reads as its own command */}
-      <pre tabIndex={0} aria-label="Commands to rebuild the data" className="mt-2 overflow-x-auto whitespace-pre-wrap break-words bg-ink p-4 text-[15px] text-white">{[
+      <pre tabIndex={0} aria-label="Commands to rebuild the data" className="mt-2 overflow-x-auto whitespace-pre-wrap break-words bg-grass-deep p-4 text-[15px] text-white">{[
         "# for each match id in SkillCorner/opendata data/matches",
         "python3 scripts/process_tracking.py <id>_tracking_extrapolated.jsonl <id>_match.json m<id>.json",
         "python3 scripts/analyze.py <folder with m*.json> aus1league_physicalaggregates_20242025.csv",
       ].map((l) => <span key={l} className="block" style={{ paddingLeft: "2ch", textIndent: "-2ch" }}>{l}</span>)}</pre>
 
-      <h2 className="mt-10 text-2xl font-bold">References</h2>
+      <h2 className="mt-10 border-t-2 border-grass pt-5 text-[24px]">References</h2>
       <ol className="mt-2 list-decimal space-y-2 pl-5 text-[15px]">
-        <li>SkillCorner Open Data. <a className="break-all text-brand underline" href="https://github.com/SkillCorner/opendata">https://github.com/SkillCorner/opendata</a></li>
-        <li>Delaney JA, Thornton HR, Rowell AE, Dascombe BJ, Aughey RJ, Duthie GM (2018). Modelling the decrement in running intensity within professional soccer players. Science and Medicine in Football 2(2):86–92. <a className="break-all text-brand underline" href="https://doi.org/10.1080/24733938.2017.1383623">doi:10.1080/24733938.2017.1383623</a></li>
-        <li>Taberner M, Allen T, Cohen DD (2019). Progressing rehabilitation after injury: consider the &apos;control-chaos continuum&apos;. British Journal of Sports Medicine 53(18):1132–1136. <a className="break-all text-brand underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6818668/">PMC6818668</a></li>
+        <li>SkillCorner Open Data. <a className="break-all text-grass underline" href="https://github.com/SkillCorner/opendata">https://github.com/SkillCorner/opendata</a></li>
+        <li>Delaney JA, Thornton HR, Rowell AE, Dascombe BJ, Aughey RJ, Duthie GM (2018). Modelling the decrement in running intensity within professional soccer players. Science and Medicine in Football 2(2):86–92. <a className="break-all text-grass underline" href="https://doi.org/10.1080/24733938.2017.1383623">doi:10.1080/24733938.2017.1383623</a></li>
+        <li>Taberner M, Allen T, Cohen DD (2019). Progressing rehabilitation after injury: consider the &apos;control-chaos continuum&apos;. British Journal of Sports Medicine 53(18):1132–1136. <a className="break-all text-grass underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6818668/">PMC6818668</a></li>
       </ol>
+      </div>
     </div>
   );
 }
