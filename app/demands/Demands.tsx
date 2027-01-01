@@ -37,7 +37,7 @@ export default function Demands() {
   const w = norms.windows[wi];
   const onPitch = metric !== "acc";
   const worstM = band[wi].p90 * w, typM = band[wi].p50 * w;
-  const pos = (SPOTS[group]?.name ?? group).toLowerCase();
+  const pos = SPOTS[group]?.person ?? group.toLowerCase();
   const m0 = (v: number) => Math.round(v).toLocaleString("en-US");
   return (
     <div>

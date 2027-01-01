@@ -143,7 +143,7 @@ export default function Check() {
   const pGap = res && rep ? pitchGap(pv, res.metrics[pm][String(pw)].p90, pw) : null;
   const lower = !!rep && pw >= (rep.lowerFrom[pm] ?? Infinity);
   const PM = { dist: "Distance", hsr: "High-speed", spr: "Sprint" } as const;
-  const POS = res ? (SPOTS[res.group]?.name ?? res.group).toLowerCase() : "";
+  const POS = res ? (SPOTS[res.group]?.person ?? res.group.toLowerCase()) : "";
   const m0 = (v: number) => Math.round(v).toLocaleString("en-US");
 
   return (

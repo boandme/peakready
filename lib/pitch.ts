@@ -38,12 +38,12 @@ export function lengthsPhrase(metres: number, L: number = PITCH.L): string {
 }
 
 /** Where each position group stands on the drawing (metres, attacking to the right). A second spot is drawn for the pairs. */
-export const SPOTS: Record<string, { at: [number, number]; pair?: [number, number]; abbr: string; name: string }> = {
-  "Central Defender": { at: [20, 25], pair: [20, 43], abbr: "CD", name: "Central defender" },
-  "Full Back": { at: [32, 9], pair: [32, 59], abbr: "FB", name: "Full back" },
-  Midfield: { at: [50, 34], abbr: "MF", name: "Midfield" },
-  "Wide Attacker": { at: [74, 9], pair: [74, 59], abbr: "WA", name: "Wide attacker" },
-  "Center Forward": { at: [88, 34], abbr: "CF", name: "Centre forward" },
+export const SPOTS: Record<string, { at: [number, number]; pair?: [number, number]; abbr: string; name: string; person: string }> = {
+  "Central Defender": { at: [20, 25], pair: [20, 43], abbr: "CD", name: "Central defender", person: "central defender" },
+  "Full Back": { at: [32, 9], pair: [32, 59], abbr: "FB", name: "Full back", person: "full back" },
+  Midfield: { at: [50, 34], abbr: "MF", name: "Midfield", person: "midfielder" },
+  "Wide Attacker": { at: [74, 9], pair: [74, 59], abbr: "WA", name: "Wide attacker", person: "wide attacker" },
+  "Center Forward": { at: [88, 34], abbr: "CF", name: "Centre forward", person: "centre forward" },
 };
 
 /** A session against its target for one window, in metres and in lengths: the gap between the ends of the two lines. */

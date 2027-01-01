@@ -27,7 +27,7 @@ export function PitchHome({ matches }: { matches: number }) {
   const g = norms.groups[group];
   const worst = g.metrics[metric][String(w)].p90 * w;
   const avg = (g.per90[metric].p50 / 90) * w;
-  const name = SPOTS[group].name.toLowerCase();
+  const name = SPOTS[group].person;
   const m0 = (v: number) => Math.round(v).toLocaleString("en-US");
   const key = `${group}-${w}-${metric}`;
   return (

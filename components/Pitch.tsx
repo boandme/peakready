@@ -91,7 +91,7 @@ export function Pitch({ runs, group, onPick, drawKey, label, maxH = "calc(100svh
           const s = SPOTS[g];
           if (!s.pair) return null;
           const [X, Y] = P(...s.pair);
-          return <circle key={g} cx={X} cy={Y} r={2} fill={g === group ? "#ff7a1a" : "#fff"} opacity={0.9} />;
+          return <circle key={g} cx={X} cy={Y} r={1.4} fill={g === group ? "#ff7a1a" : "#fff"} opacity={0.9} />;
         })}
       </svg>
       {onPick && (
