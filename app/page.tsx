@@ -45,13 +45,13 @@ export default function Home() {
         <h2 id="tgt-h" className="text-[26px] sm:text-[30px]">Worst-case targets at a glance</h2>
         <p className="mt-2 max-w-3xl text-muted">90th-percentile peak rates over a 3-minute window (m/min). High-speed is above 19.8 km/h, sprint above 25.2 km/h. A conditioning game that lasts 3 minutes should reach these numbers before a player is exposed to a full match.</p>
         <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Worst-case targets table">
-          <table className="w-full min-w-[520px] text-left tabular">
+          <table className="w-full text-left tabular">
             <caption className="sr-only">Worst-case 3-minute peak rates by position</caption>
-            <thead><tr className="border-b-2 border-grass text-[15px]"><th className="py-2 pr-4 font-semibold">Position</th><th className="pr-4 text-right font-semibold">Distance</th><th className="pr-4 text-right font-semibold">High-speed<span className="hidden font-normal sm:inline"> (&gt;19.8 km/h)</span></th><th className="pr-4 text-right font-semibold">Sprint<span className="hidden font-normal sm:inline"> (&gt;25.2 km/h)</span></th><th className="text-right font-semibold">Player-matches</th></tr></thead>
+            <thead><tr className="border-b-2 border-grass text-[15px]"><th className="py-2 pr-4 font-semibold">Position</th><th className="pr-3 text-right font-semibold sm:pr-4">Distance</th><th className="pr-3 text-right font-semibold sm:pr-4">High-speed<span className="hidden font-normal sm:inline"> (&gt;19.8 km/h)</span></th><th className="pr-3 text-right font-semibold sm:pr-4">Sprint<span className="hidden font-normal sm:inline"> (&gt;25.2 km/h)</span></th><th className="hidden text-right font-semibold sm:table-cell">Player-matches</th></tr></thead>
             <tbody>
               {GROUPS.map((g) => {
                 const m = norms.groups[g].metrics;
-                return <tr key={g} className="border-b border-line"><td className="py-2.5 pr-4 font-semibold">{g}</td><td className="fig pr-4 text-right text-[24px]">{m.dist["3"].p90.toFixed(0)}</td><td className="fig pr-4 text-right text-[24px]">{m.hsr["3"].p90.toFixed(1)}</td><td className="fig pr-4 text-right text-[24px]">{m.spr["3"].p90.toFixed(1)}</td><td className="text-right text-muted">{norms.groups[g].n}</td></tr>;
+                return <tr key={g} className="border-b border-line"><td className="py-2.5 pr-3 font-semibold sm:pr-4">{g}<span className="block text-[14px] font-normal text-muted sm:hidden">{norms.groups[g].n} player-matches</span></td><td className="fig pr-3 text-right text-[21px] sm:pr-4 sm:text-[24px]">{m.dist["3"].p90.toFixed(0)}</td><td className="fig pr-3 text-right text-[21px] sm:pr-4 sm:text-[24px]">{m.hsr["3"].p90.toFixed(1)}</td><td className="fig pr-3 text-right text-[21px] sm:pr-4 sm:text-[24px]">{m.spr["3"].p90.toFixed(1)}</td><td className="hidden text-right text-muted sm:table-cell">{norms.groups[g].n}</td></tr>;
               })}
             </tbody>
           </table>
