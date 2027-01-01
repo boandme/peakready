@@ -77,7 +77,7 @@ export default function Demands() {
       <div className="grid gap-8 px-4 py-8 sm:px-6 xl:grid-cols-[1.5fr_1fr]">
         <section className="min-w-0 border-t-2 border-grass pt-5">
           <h2 className="text-[22px]">{group}: {METRIC_LABEL[metric]}</h2>
-          <p className="text-[15px] text-muted">{g.n} player-matches with 60+ tracked minutes from {g.players} players · peak {METRIC_UNIT[metric]} in the hardest window. The grey band is the middle half of player-matches, the solid line the typical peak (median) and the dashed line the worst case (90th percentile).</p>
+          <p className="text-[15px] text-muted">{g.n} player-matches with 60+ tracked minutes from {g.players} players · peak {METRIC_UNIT[metric]} in the hardest window. The shaded green band is the middle half of player-matches, the solid line the typical peak (median) and the dashed line the worst case (90th percentile).</p>
           <CurveChart windows={norms.windows} band={band} unit={METRIC_UNIT[metric]} title={`${group} ${METRIC_LABEL[metric]} peak by window length`} height={wide ? 400 : 300} />
           {metric === "acc" && <p className="mt-2 bg-warn-soft px-3 py-2 text-[15px] text-warn">Accelerations are rare events (about one every few minutes), so short-window values move in steps and are less reliable than the running metrics.</p>}
         </section>
