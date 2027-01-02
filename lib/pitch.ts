@@ -81,3 +81,15 @@ export function placeLabel(X: number, Y: number, w: number, fs: number, prefer: 
   // the nearest spot clear of everything; else clear of buttons and labels only (soft boxes, such as the lines, may be crossed)
   return cands.find((c) => clear(c, [...avoid, ...soft])) ?? cands.find((c) => clear(c, avoid)) ?? cands.find((c) => inside(c.box)) ?? cands[0];
 }
+
+/**
+ * How hard the quietest matches still were: the hardest stretch of the 1-in-10 lowest player-matches (p10) against
+ * the worst case (p90), for one position, measure and window. Totals in metres. A share of 80% or more means nearly
+ * every match asks for close to the worst case; below that, how close a match comes depends on the match.
+ * Across player-matches (different players and matches), not the same player from match to match.
+ */
+export function quietest(p: { p10: number; p50: number; p90: number }, minutes: number) {
+  const low = p.p10 * minutes, typical = p.p50 * minutes, worst = p.p90 * minutes;
+  const share = worst > 0 ? Math.round((100 * low) / worst) : 0;
+  return { low, typical, worst, share, steady: share >= 80 };
+}

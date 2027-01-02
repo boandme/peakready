@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import normsJson from "@/data/norms.json";
 import type { Norms } from "@/lib/mdp";
-import { lengthsPhrase, SPOTS } from "@/lib/pitch";
+import { lengthsPhrase, quietest, SPOTS } from "@/lib/pitch";
 import { Pitch, useUpright } from "@/components/Pitch";
 import { Clock } from "@/components/Clock";
 
@@ -30,6 +30,7 @@ export function PitchHome({ matches }: { matches: number }) {
   const name = SPOTS[group].person;
   const m0 = (v: number) => Math.round(v).toLocaleString("en-US");
   const key = `${group}-${w}-${metric}`;
+  const q = quietest(g.metrics[metric][String(w)], w);
   return (
     <section aria-labelledby="home-h">
       <div className="bg-grass px-2 pt-3 sm:px-4 sm:pt-4">
@@ -55,6 +56,29 @@ export function PitchHome({ matches }: { matches: number }) {
               <svg width="30" height="12" viewBox="0 0 30 12" className="mt-1.5 shrink-0" aria-hidden="true"><path d="M0 3h30" stroke="#fff" strokeWidth="4" /><path d="M0 10h30" stroke="#a9d6b3" strokeWidth="2.5" /></svg>
               <span>White: the worst case, reached in only 1 in 10 matches ({g.n} {name} player-matches). Pale green: an average {mins(w)} of the same matches, <strong className="fig text-[19px]">{m0(avg)} m</strong>{avg > 0 && <>, so the hardest stretch asks <strong className="fig text-[19px]">{(worst / avg).toFixed(1)}×</strong> as much</>}.</span>
             </p>
+            {/* how hard the quietest matches still were: does every match test this target, or only some? */}
+            <div className="mt-4 border-t border-white/25 pt-3">
+              <p className="text-[17px] font-semibold">{q.steady ? "Nearly every match asks for it." : "Only some matches ask for it."}</p>
+              {/* one scale for all three, 0 at the left; the words below say everything the bars show */}
+              <div className="mt-2 max-w-[520px] space-y-1.5" aria-hidden="true">
+                {([["Worst case", q.worst, "#ffffff"], ["Quietest 1 in 10", q.low, "#ffffff"], [`Average ${mins(w)}`, avg, "#a9d6b3"]] as const).map(([t, v, c], i) => (
+                  <div key={t} className="grid grid-cols-[124px_minmax(0,1fr)] items-center gap-2 text-[14px]">
+                    <span>{t}</span>
+                    <span className="flex items-center gap-2">
+                      <span className="block h-3.5" style={{ width: `${Math.max(1, Math.min(100, (100 * v) / q.worst)) * 0.8}%`, background: c, opacity: i === 1 ? 0.75 : 1 }} />
+                      <span className="fig text-[16px]">{m0(v)}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2 text-[16px]">
+                Even the quietest 1 in 10 of these {g.n} player-matches had a hardest {mins(w)} of <strong className="fig whitespace-nowrap text-[19px]">{m0(q.low)} m</strong>, {q.share}% of the worst case{q.low > avg ? <>, still {(q.low / avg).toFixed(1)}× the match average</> : null}; the typical match <strong className="fig whitespace-nowrap text-[19px]">{m0(q.typical)} m</strong>.{" "}
+                {q.steady
+                  ? "So close to this target was asked in almost every match, not only the hard ones."
+                  : "How close a match came varied a lot, so a quiet match says little about the worst case."}
+              </p>
+              <p className="mt-1 text-[14px] text-chalk-dim">Hardest {mins(w)} of each player-match, across different players and matches, not one player&apos;s own.</p>
+            </div>
           </div>
           {/* on a phone the clock comes straight under the pitch, so the first thing to do is in sight */}
           <div className="space-y-4 max-sm:order-first">
