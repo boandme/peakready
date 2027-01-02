@@ -93,3 +93,18 @@ export function quietest(p: { p10: number; p50: number; p90: number }, minutes: 
   const share = worst > 0 ? Math.round((100 * low) / worst) : 0;
   return { low, typical, worst, share, steady: share >= 80 };
 }
+
+/**
+ * Where one session's hardest stretch stands among the match peaks for the same position, measure and window: how many
+ * in 100 player-matches had a hardest stretch no harder, read off the stored percentiles (10, 25, 50, 75, 90), so a band
+ * such as "50 to 75". `lower` marks a lower bound (tracking gaps): the session did at least this much.
+ */
+export function standing(rate: number | null, p: { p10: number; p25: number; p50: number; p75: number; p90: number }) {
+  if (rate === null) return null;
+  const cuts = [[p.p10, 10], [p.p25, 25], [p.p50, 50], [p.p75, 75], [p.p90, 90]] as const;
+  let from = 0;
+  for (const [v, k] of cuts) if (rate >= v) from = k;
+  const to = from === 90 ? 100 : (cuts.find(([, k]) => k > from)?.[1] ?? 10);
+  const words = from === 90 ? "at least 90 in 100" : from === 0 ? "fewer than 10 in 100" : `${from} to ${to} in 100`;
+  return { from, to, words };
+}

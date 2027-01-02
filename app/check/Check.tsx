@@ -7,7 +7,7 @@ import type { Report } from "@/lib/report";
 import { CurveChart } from "@/components/CurveChart";
 import { Pitch, useUpright } from "@/components/Pitch";
 import { Clock } from "@/components/Clock";
-import { pitchGap, SPOTS } from "@/lib/pitch";
+import { pitchGap, quietest, SPOTS, standing } from "@/lib/pitch";
 import { loadPlayerSeries } from "@/lib/series";
 
 const GROUPS = ["Central Defender", "Full Back", "Midfield", "Wide Attacker", "Center Forward"];
@@ -148,7 +148,12 @@ export default function Check() {
   const pv = rep ? rep.curve[pm][pwi] ?? null : null;
   const pGap = res && rep ? pitchGap(pv, res.metrics[pm][String(pw)].p90, pw) : null;
   const lower = !!rep && pw >= (rep.lowerFrom[pm] ?? Infinity);
+  // where the session stands among the match peaks, and whether nearly every match asks for this measure or only some
+  const pP = res ? res.metrics[pm][String(pw)] : null;
+  const st = pP ? standing(pv, pP) : null;
+  const qq = pP ? quietest(pP, pw) : null;
   const PM = { dist: "Distance", hsr: "High-speed", spr: "Sprint" } as const;
+  const RUN = { dist: "running", hsr: "high-speed running", spr: "sprinting" } as const;
   const POS = res ? (SPOTS[res.group]?.person ?? res.group.toLowerCase()) : "";
   const m0 = (v: number) => Math.round(v).toLocaleString("en-US");
 
@@ -202,6 +207,14 @@ export default function Check() {
                   <span className="num text-[56px] leading-none sm:text-[80px]">{pGap.short === null ? "–" : pGap.short <= 0.5 ? "Reached" : <>{m0(pGap.short)}<span className="text-[0.5em]"> m</span></>}</span>
                   <span className="pb-1 text-[18px] font-semibold leading-snug sm:text-[20px]">{pGap.short !== null && pGap.short > 0.5 ? "short of the worst case" : ""} in the hardest {pw === 1 ? "minute" : `${pw} minutes`} ({PM[pm].toLowerCase()})</span>
                 </p>
+                {st && qq && (
+                  <p className="mt-1 max-w-4xl text-[15px] leading-snug sm:text-[17px]">
+                    {lower ? "At least as" : "As"} hard as the hardest {pw === 1 ? "minute" : `${pw} minutes`} of <strong className="fig whitespace-nowrap text-[19px]">{st.words}</strong> {POS} player-matches.
+                    {pGap.short !== null && pGap.short > 0.5 && (qq.steady
+                      ? <> Nearly every match asks for close to the worst case of {RUN[pm]} (even the quietest 1 in 10 reached {qq.share}%): this gap matters before any match.</>
+                      : <> Only some matches ask for this much {RUN[pm]} (the quietest 1 in 10 reached {qq.share}% of the worst case): this gap matters most before a hard match.</>)}
+                  </p>
+                )}
               </div>
               <div className="bg-grass px-2 pt-3 sm:px-4">
                 <Pitch group={res.group} onPick={pick} drawKey={`${label}-${res.group}-${pm}-${pw}`} maxH={up ? "calc(100svh - 380px)" : "calc(100svh - 340px)"}
